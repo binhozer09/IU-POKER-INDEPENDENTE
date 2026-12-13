@@ -2248,12 +2248,18 @@ function iuPokerStartPopupMode(){
  iuPokerPopupPoll=setInterval(iuPokerPopupSync,1800);
 }
 const iuPokerSettlementStarted=new Set();
+function updatePrizeDisplay(){
+ const box=$('prz');if(!box)return;
+ const amount=Math.max(0,Number(prize)||0);
+ box.innerHTML=`<b style="font-size:20px;color:#ffd24a">🏆 PRÊMIO DA ROLETA ${fmt$(amount)}</b><span style="display:block;font-size:12px">Valor que caiu na roleta</span>`;
+}
 function iuPokerApplyServerState(state){
  if(!state)return;
  const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
  if(state.G?.st)state.G.st=state.G.st.map(cap500);
  if(state.S?.st)state.S.st=state.S.st.map(cap500);
  N=Number(state.table_size);mode=N;buy=Number(state.buy_in);prize=Number(state.prize_amount??state.prize??0);
+ updatePrizeDisplay();
  G=state.G;S=state.S;bal=readRealBalance();
  if(S){S.rt=null;S.msg=()=>{const r=S.result;if(!r)return '';const rank=r.hand_rank>=0?' · '+(T[L].hn[r.hand_rank]||''):'';return (r.winner_seats||[]).map(i=>i===0?T[L].you:NM[i]).join(' & ')+' '+T[L].won+' '+(r.total||0)+rank;};}
  show('game');
@@ -2375,8 +2381,8 @@ function spin(b){
   const idx=WS.map((v,i)=>v===k?i:-1).filter(i=>i>=0),si=idx[Math.random()*idx.length|0];
   prize=k===0?10000:buy*k;
   void w.getBoundingClientRect();
-  w.style.transition='transform 5s cubic-bezier(.15,.7,.1,1)';w.style.transform=`rotate(${360*6-si*45+(Math.random()*20-10)}deg)`;
-  setTimeout(()=>{$('wr').textContent=T[L].prz+' '+fmt$(prize);$('go').style.display='none';setTimeout(()=>{if(cur==='wheel')startTour()},1200)},5300)
+  w.style.transition='transform 5s cubic-bezier(.15,.7,.1,1)';w.style.transform=`rotate(${360*6-si*45}deg)`;
+  setTimeout(()=>{$('wr').textContent=T[L].prz+' '+fmt$(prize);updatePrizeDisplay();$('go').style.display='none';setTimeout(()=>{if(cur==='wheel')startTour()},1200)},5300)
  },1800)}
 /* ---------- POKER ENGINE ---------- */
 function mkDeck(){const d=[];for(let s=0;s<4;s++)for(let r=2;r<15;r++)d.push({r,s});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
@@ -2543,6 +2549,7 @@ function mpCard(c,back,deal){
  return '<div class="card '+(red?'red':'blk')+(deal?' deal':'')+'"><span class="r">'+rank+'<br>'+suit+'</span><span class="s">'+suit+'</span></div>';
 }
 function renderOld(){
+ updatePrizeDisplay();
  const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
  if(G?.st)G.st=G.st.map(cap500);
  if(S?.st)S.st=S.st.map(cap500);
