@@ -115,7 +115,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </div>
   <div id="tbl"></div>
   <div id="tip">Mesa de Dinheiro Fictício</div>
-  <div id="wm">15.000</div>
+  <div id="wm">Prêmio: aguardando roleta</div>
   <div id="bl"></div>
   <div id="clk">00:00</div>
   <div id="stage"></div>
@@ -129,6 +129,17 @@ const SUITS=['♠','♥','♦','♣'],RANKS='23456789TJQKA';
 const LV=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400]];
 const $=s=>document.querySelector(s),R=v=>RANKS[v]==='T'?'10':RANKS[v];
 let P,deck,board,dealer,phase,cur,curBet,minRaise,acting,reveal,ended,over,place,lvl,t0,lvEnd,pre,winner,SB=10,BB=20,gen=0,turnId=0,showBets=true,showSlider=false;
+let matchPrize=0,matchBuyIn=1,matchAccountMode='demo';
+const money=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function applyMatchPrize(data){
+ if(!data||data.type!=='IU_POKER_SET_PRIZE')return;
+ const amount=Number(data.prize_amount),entry=Number(data.buy_in);
+ if(!Number.isFinite(amount)||amount<0||!Number.isFinite(entry)||entry<=0)return;
+ matchPrize=amount;matchBuyIn=entry;matchAccountMode=data.account_mode==='real'?'real':'demo';
+ const el=$('#wm');if(el)el.textContent='PRÊMIO DA ROLETA · '+money(matchPrize);
+ const tip=$('#tip');if(tip)tip.textContent=matchAccountMode==='real'?'Mesa de saldo real · Prêmio confirmado pela roleta':'Mesa demo · Prêmio definido pela roleta';
+}
+window.addEventListener('message',event=>{if(event.origin===location.origin)applyMatchPrize(event.data)});
 function later(f,ms){const g=gen;setTimeout(()=>{if(g===gen)f()},ms)}
 
 const SESSION_KEY='iu_poker_table_session_v1';
@@ -363,7 +374,7 @@ function render(){
   let h=[1,2,0].map(seat).join('');
   h+=P.map((p,i)=>p.bet?`<div class="bet b${i}"><i></i>${p.bet}</div>`:'').join('');
   h+=`<div id="pot">Pote total<b>${potTotal()}</b></div><div id="board">${board.map(card).join('')}</div>`;
-  if(over)h+=`<div class="ov"><h2>${over==='win'?'Vitória!':'Você ficou em '+place+'º lugar'}</h2>${over==='win'?'<div>Prêmio: 15.000 (fictício)</div>':''}<button class="ab" data-a="again">Jogar de novo</button></div>`;
+  if(over)h+=`<div class="ov"><h2>${over==='win'?'Vitória!':'Você ficou em '+place+'º lugar'}</h2>${over==='win'?'<div>Prêmio: '+money(matchPrize)+'</div>':''}<button class="ab" data-a="again">Jogar de novo</button></div>`;
   $('#stage').innerHTML=h;
   controls();tick();saveSession();
 }
@@ -416,10 +427,12 @@ function spinPrizeWheel(onComplete){
  const mult=draw===0?0:draw<=3330000?12:(Math.random()<.5?3:6);
  const choices=WHEEL_VALUES.map((v,i)=>v===mult?i:-1).filter(i=>i>=0);
  const target=choices[Math.floor(Math.random()*choices.length)];
- wheelRotation+=360*6-target*45+(Math.random()*18-9);
+ wheelRotation+=360*6-target*45;
  const rotor=$('#wheelRotor');rotor.style.transition='transform 5s cubic-bezier(.15,.7,.1,1)';rotor.style.transform='rotate('+wheelRotation+'deg)';
  setTimeout(()=>{
-  $('#wheelResult').textContent=mult===0?'JACKPOT GOLD!':'MULTIPLICADOR '+mult+'x';
+  matchPrize=mult===0?10000:matchBuyIn*mult;
+  const wm=$('#wm');if(wm)wm.textContent='PRÊMIO DA ROLETA · '+money(matchPrize);
+  $('#wheelResult').textContent=mult===0?'JACKPOT GOLD · '+money(matchPrize):'MULTIPLICADOR '+mult+'x · '+money(matchPrize);
   wheelBusy=false;
   setTimeout(()=>{
    $('#wheelModal').classList.remove('show');$('#wheelModal').setAttribute('aria-hidden','true');
