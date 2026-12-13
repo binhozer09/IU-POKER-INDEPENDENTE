@@ -207,7 +207,7 @@
     }
     const panel = $('iu-deposit-panel');
     if (panel) panel.hidden = false;
-    refreshIdentity().then(ok => { if (!ok && $('iu-identity-panel')) $('iu-identity-panel').hidden = false; });
+    refreshIdentity();
     $('iu-deposit-amount')?.focus();
   }
   async function refreshWallet(user) {
