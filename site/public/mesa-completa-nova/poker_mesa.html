@@ -156,7 +156,7 @@ function restoreSession(){
   const raw=localStorage.getItem(SESSION_KEY);if(!raw)return false;
   const s=JSON.parse(raw);if(!s||!Array.isArray(s.P)||s.P.length!==3)return false;
   for(const k of ['P','deck','board','dealer','phase','cur','curBet','minRaise','acting','reveal','ended','over','place','lvl','t0','lvEnd','pre','winner','SB','BB','turnId','showBets','showSlider'])if(k in s)window[k]=s[k];
-  P=s.P;deck=s.deck;board=s.board;dealer=s.dealer;phase=s.phase;cur=s.cur;curBet=s.curBet;minRaise=s.minRaise;acting=!!s.acting;reveal=!!s.reveal;ended=!!s.ended;over=s.over;place=s.place;lvl=s.lvl;t0=s.t0;lvEnd=s.lvEnd;pre=s.pre;winner=s.winner;SB=s.SB;BB=s.BB;turnId=s.turnId||0;showBets=s.showBets!==false;showSlider=!!s.showSlider;
+  P=s.P;deck=s.deck;board=s.board;dealer=s.dealer;phase=s.phase;cur=s.cur;curBet=s.curBet;minRaise=s.minRaise;acting=!!s.acting;reveal=!!s.reveal;ended=!!s.ended;over=s.over;place=s.place;lvl=s.lvl;t0=s.t0;lvEnd=s.lvEnd;pre=s.pre;winner=s.winner;SB=s.SB;BB=s.BB;turnId=s.turnId||0;showBets=true;showSlider=!!s.showSlider;
   tableClosed=!!s.tableClosed;
   return true;
  }catch(e){console.warn('Sessão salva inválida; iniciando nova mesa.',e);return false}
@@ -390,7 +390,7 @@ function controls(){
   if(canR){
     h+=`<div class="col"><div class="tools"><button data-a="slider" aria-label="Valor livre">▦</button><button data-a="sizes" aria-label="Atalhos">${showBets?'⌃':'⌄'}</button></div>`;
     if(showBets&&!showSlider&&max>=curBet+minRaise){
-      h+=[1,.75,.5,.33].map(pct=>({pct,v:Math.max(minTo,Math.min(max-1,Math.round((pct*pot)/5)*5))})).filter((x,i,a)=>x.v<max&&a.findIndex(y=>y.v===x.v)===i).map(x=>`<button class="sz" data-r="${x.v}"><small>${Math.round(x.pct*100)}%</small><span>${curBet?'Aumentar':'Apostar'}</span><b>${x.v}</b></button>`).join('');
+      h+=[.1,.2,.3,1].map(pct=>({pct,v:Math.max(minTo,Math.min(max-1,Math.round((pct*pot)/5)*5))})).filter((x,i,a)=>x.v<max&&a.findIndex(y=>y.v===x.v)===i).map(x=>`<button class="sz" data-r="${x.v}"><small>${Math.round(x.pct*100)}%</small><span>${curBet?'Aumentar':'Apostar'}</span><b>${x.v}</b></button>`).join('');
     }
     h+=`<button class="sz" data-a="allin"><small>APOSTA MÁXIMA</small><span>All-in</span><b>${max}</b></button>`;
     h+='</div>';
