@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IU POKER - Mesa Oficial</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #0d0e10;
+    color: #fff;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #phone {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    height: 100%;
+    max-height: 920px;
+    background: radial-gradient(circle at 50% 42%, #1d1f23 0%, #0b0c0e 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  #top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    z-index: 20;
+  }
+
+  .top-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 18px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #arena {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #table-rail {
+    position: relative;
+    width: 84%;
+    height: 86%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #3c3f44 0%, #1d1f22 45%, #0c0d0f 100%);
+    padding: 14px;
+    box-shadow:
+      0 22px 50px rgba(0, 0, 0, 0.95),
+      0 0 0 1.5px #44474d,
+      inset 0 2px 3px rgba(255, 255, 255, 0.22),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #table-cushion {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #17181b 0%, #2a2d32 100%);
+    padding: 7px;
+    box-shadow: inset 0 5px 12px rgba(0, 0, 0, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #felt {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background-color: #266a31;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='felt'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23felt)' opacity='0.14'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 50% 45%, #348742 0%, #23632e 55%, #123b19 100%);
+    background-blend-mode: overlay, normal;
+    box-shadow:
+      inset 0 0 42px rgba(0, 0, 0, 0.85),
+      inset 0 0 10px rgba(0, 0, 0, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #felt::after {
+    content: "";
+    position: absolute;
+    inset: 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    pointer-events: none;
+  }
+
+  #watermark {
+    position: absolute;
+    top: 49%;
+    transform: translateY(-50%);
+    text-align: center;
+    opacity: 0.16;
+    pointer-events: none;
+  }
+
+  #watermark .wm-title {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #fff;
+  }
+
+  #watermark .wm-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  #center-hud {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+
+  #blinds-info {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+    font-weight: 500;
+  }
+
+  #pot-badge {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 3px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+
+  #board {
+    display: flex;
+    gap: 4px;
+    height: 66px;
+    align-items: center;
+    justify-content: center;
+    z-index: 6;
+    margin: 4px 0;
+  }
+
+  #pot-chips {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 4px 12px 3px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 2px;
+    opacity: 0;
+    transition: opacity 0.25s;
+    z-index: 6;
+  }
+
+  #pot-chips.show {
+    opacity: 1;
+  }
+
+  .chips-pile {
+    width: 18px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #ffe98a, #e0a92a);
+    box-shadow: 0 2px 0 #9a6f12, 0 4px 0 #f2c14a, 0 6px 0 #9a6f12, 0 8px 4px rgba(0, 0, 0, 0.75);
+    margin-bottom: 7px;
+  }
+
+  .card {
+    width: 44px;
+    height: 62px;
+    background: linear-gradient(155deg, #ffffff 0%, #f1f3f5 70%, #e2e6ea 100%);
+    border-radius: 5px;
+    box-shadow: 0 3px 7px rgba(0, 0, 0, 0.75), inset 0 0 0 1px #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3px 4px;
+    position: relative;
+    font-weight: 900;
+    animation: dealCard 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  .card-top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 0.95;
+  }
+
+  .card-val {
+    font-size: 15px;
+    letter-spacing: -0.6px;
+  }
+
+  .card-suit-sm {
+    font-size: 11px;
+  }
+
+  .card-suit-lg {
+    font-size: 24px;
+    align-self: flex-end;
+    line-height: 0.88;
+  }
+
+  .s-spade, .s-club { color: #181818; }
+  .s-heart, .s-diamond { color: #d92323; }
+
+  @keyframes dealCard {
+    0% { opacity: 0; transform: translateY(-22px) scale(0.65); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .seat {
+    position: absolute;
+    width: 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 10;
+  }
+
+  .seat-0 { bottom: -16px; left: 50%; transform: translateX(-50%); }
+  .seat-1 { bottom: 22%; left: -24px; }
+  .seat-2 { top: 21%; left: -24px; }
+  .seat-3 { top: -20px; left: 50%; transform: translateX(-50%); }
+  .seat-4 { top: 21%; right: -24px; }
+  .seat-5 { bottom: 22%; right: -24px; }
+
+  .hole {
+    display: flex;
+    justify-content: center;
+    height: 36px;
+    margin-bottom: -14px;
+    z-index: 1;
+  }
+
+  .mini-back {
+    width: 26px;
+    height: 36px;
+    border-radius: 4px;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 5px),
+      radial-gradient(circle at 35% 30%, #9b2226, #5c1114);
+    border: 1.5px solid #e5e7eb;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+    animation: dealCard 0.25s ease-out forwards;
+  }
+
+  .mini-back:first-child { transform: rotate(-9deg) translateX(4px); }
+  .mini-back:last-child { transform: rotate(9deg) translateX(-4px); }
+
+  .seat-0 .hole {
+    height: 56px;
+    margin-bottom: -12px;
+  }
+
+  .seat-0 .hole .card {
+    width: 42px;
+    height: 58px;
+  }
+
+  .seat-0 .hole .card:first-child { transform: rotate(-6deg) translateX(5px); }
+  .seat-0 .hole .card:last-child { transform: rotate(6deg) translateX(-5px); }
+
+  .av {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #3f3f46, #18181b 80%);
+    border: 2px solid #71717a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 26px;
+    z-index: 2;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
+  }
+
+  .vpip {
+    position: absolute;
+    top: -2px;
+    left: -6px;
+    background: #14161a;
+    border: 1px solid #666;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 6px;
+    z-index: 4;
+  }
+
+  .flag {
+    position: absolute;
+    bottom: 1px;
+    right: -4px;
+    font-size: 12px;
+    z-index: 4;
+    filter: drop-shadow(0 1px 2px #000);
+  }
+
+  .plate {
+    position: relative;
+    width: 92px;
+    background: linear-gradient(180deg, rgba(34, 36, 40, 0.97) 0%, rgba(12, 13, 15, 0.99) 100%);
+    border: 1px solid #4b5563;
+    border-radius: 7px;
+    padding: 4px 5px;
+    text-align: center;
+    margin-top: -6px;
+    z-index: 3;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.9);
+    overflow: hidden;
+  }
+
+  .p-name {
+    font-size: 11px;
+    color: #d1d5db;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .p-act {
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    display: none;
+  }
+
+  .p-stack {
+    font-size: 12px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 1px;
+  }
+
+  .timer-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3.5px;
+    background: rgba(255, 255, 255, 0.12);
+    display: none;
+  }
+
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #2ecc71, #a3e635);
+    transition: width 0.08s linear, background-color 0.25s;
+  }
+
+  .seat.turn .plate {
+    border-color: #2ecc71;
+    box-shadow: 0 0 12px rgba(46, 204, 113, 0.55);
+  }
+
+  .seat.turn .timer-bar { display: block; }
+  .seat.acted .p-name { display: none; }
+  .seat.acted .p-act { display: block; }
+
+  .seat.folded .plate,
+  .seat.folded .av { opacity: 0.45; }
+  .seat.folded .hole { opacity: 0; }
+  .seat.act-check .plate { border-color: #2ecc71; }
+  .seat.act-call .plate { border-color: #3b82f6; }
+  .seat.act-bet .plate { border-color: #f59e0b; }
+
+  .win-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2.5px solid transparent;
+    border-top-color: #ffe08a;
+    border-right-color: #ffb33a;
+    filter: drop-shadow(0 0 6px #ffb33a);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .win-text {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: #fff6d6;
+    text-shadow: 0 2px 0 #5c3409, 0 0 10px #ffae3a, 0 0 20px #ff7b00;
+    z-index: 15;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .win-gain {
+    position: absolute;
+    bottom: -20px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffd700;
+    text-shadow: 0 1px 4px #000;
+    opacity: 0;
+    z-index: 15;
+  }
+
+  .seat.winner .av {
+    border: 2.5px solid #ffd700;
+    box-shadow: 0 0 24px #ffd700, 0 0 42px rgba(255, 174, 0, 0.85);
+  }
+
+  .seat.winner .win-ring {
+    opacity: 1;
+    animation: spinRing 1.3s linear infinite;
+  }
+
+  .seat.winner .win-text {
+    animation: popWin 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  .seat.winner .win-gain {
+    animation: floatGain 1.8s ease-out forwards;
+  }
+
+  @keyframes spinRing {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes popWin {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+    70% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+
+  @keyframes floatGain {
+    0% { opacity: 0; transform: translateY(5px); }
+    20% { opacity: 1; transform: translateY(0); }
+    85% { opacity: 1; transform: translateY(-3px); }
+    100% { opacity: 0; transform: translateY(-8px); }
+  }
+
+  #dealer-btn {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffe36a, #e6b21f 70%, #a87a0a);
+    color: #4a3200;
+    font-size: 11px;
+    font-weight: 900;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+    z-index: 12;
+    transition: all 0.45s ease;
+  }
+
+  .bet-chip {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.58);
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    z-index: 9;
+  }
+
+  .chip-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #a678ff, #6a2fd6 70%);
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+  }
+
+  #controls {
+    padding: 10px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 20;
+    background: linear-gradient(0deg, rgba(9, 10, 12, 0.98) 60%, transparent 100%);
+  }
+
+  #sizing-row {
+    display: flex;
+    gap: 6px;
+    opacity: 0.35;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  #sizing-row.enabled {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sz-btn {
+    flex: 1;
+    background: #1e2229;
+    border: 1px solid #374151;
+    color: #e5e7eb;
+    padding: 6px 0;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  #act-row {
+    display: flex;
+    gap: 8px;
+    height: auto; min-height:46px;
+  }
+
+  .act-btn {
+    flex: 1;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  }
+
+  .act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .b-fold { background: linear-gradient(180deg, #8e2424 0%, #631515 100%); border: 1px solid #b33939; }
+  .b-call { background: linear-gradient(180deg, #21783c 0%, #165429 100%); border: 1px solid #2ecc71; }
+  .b-raise { background: linear-gradient(180deg, #b86b14 0%, #874c0a 100%); border: 1px solid #e67e22; }
+  .b-allin { background: linear-gradient(180deg,#a52e35 0%,#681820 100%); border:1px solid #ef7b83; }
+  .btn-sub { font-size: 11px; font-weight: 600; opacity: 0.9; }
+
+  /* Controles fixos da mesa: voltar ao lobby e tela cheia */
+  #fixed-table-controls{
+    position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);
+    left:12px;right:12px;z-index:99999;
+    display:flex;justify-content:space-between;align-items:center;
+    pointer-events:none;
+  }
+  #fixed-table-controls button{
+    pointer-events:auto;width:42px;height:42px;border-radius:12px;
+    display:grid;place-items:center;padding:0;
+    color:#fff;background:rgba(12,14,18,.92);
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:0 3px 12px #0009;font-size:23px;line-height:1;
+    opacity:1;cursor:pointer;backdrop-filter:blur(8px);
+  }
+  #fixed-table-controls button:active{transform:scale(.94);background:#30343b}
+  #top-bar{padding-left:62px;padding-right:62px}
+  @media(max-width:360px){#fixed-table-controls button{width:38px;height:38px}#top-bar{padding-left:54px;padding-right:54px}}
+
+
+  /* Acabamento realista reforçado: materiais e iluminação. Não altera layout, cartas ou lógica. */
+  #table-rail{
+    isolation:isolate;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.075) 0 1px,rgba(0,0,0,.06) 1px 2px,transparent 2px 5px),
+      linear-gradient(180deg,#777b80 0%,#45494e 12%,#292c31 48%,#101215 100%);
+    box-shadow:
+      0 30px 64px rgba(0,0,0,.98),
+      0 0 0 1px rgba(235,240,245,.78),
+      0 0 0 3px #08090a,
+      inset 0 3px 3px rgba(255,255,255,.48),
+      inset 0 -7px 12px rgba(0,0,0,.98);
+  }
+  #table-rail::before{
+    content:"";position:absolute;inset:3px;border-radius:999px;z-index:0;pointer-events:none;
+    background:
+      repeating-linear-gradient(5deg,rgba(255,255,255,.08) 0 1px,transparent 1px 4px),
+      linear-gradient(115deg,rgba(255,255,255,.30),transparent 20%,transparent 66%,rgba(255,255,255,.04)),
+      linear-gradient(180deg,rgba(255,255,255,.15),transparent 25%,transparent 75%,rgba(0,0,0,.42));
+    box-shadow:inset 0 2px 2px rgba(255,255,255,.42),inset 0 -4px 7px rgba(0,0,0,.88);
+  }
+  #table-cushion{
+    position:relative;isolation:isolate;
+    background:
+      repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,rgba(0,0,0,.12) 1px 2px,transparent 2px 5px),
+      linear-gradient(180deg,#41444a 0%,#202328 42%,#08090b 100%);
+    box-shadow:inset 0 7px 16px rgba(0,0,0,.98),inset 0 1px 2px rgba(255,255,255,.28),0 1px 2px rgba(255,255,255,.12);
+  }
+  #table-cushion::before{
+    content:"";position:absolute;inset:2px;border-radius:999px;z-index:0;pointer-events:none;opacity:.95;
+    background:
+      repeating-linear-gradient(12deg,rgba(255,255,255,.11) 0 1px,transparent 1px 3px),
+      repeating-linear-gradient(102deg,rgba(0,0,0,.26) 0 1px,transparent 1px 4px),
+      radial-gradient(ellipse at 30% 10%,rgba(255,255,255,.24),transparent 48%),
+      linear-gradient(145deg,rgba(255,255,255,.12),transparent 38%,transparent 70%,rgba(0,0,0,.48));
+    box-shadow:inset 0 2px 4px rgba(255,255,255,.24),inset 0 -5px 9px rgba(0,0,0,.92);
+  }
+  #felt{
+    isolation:isolate;
+    background-color:#286d34;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.72'/%3E%3C/svg%3E"),
+      repeating-linear-gradient(0deg,rgba(221,255,218,.12) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 4px),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.11) 0 1px,transparent 1px 3px),
+      radial-gradient(ellipse at 48% 32%,#459653 0%,#2d783b 42%,#1d5529 76%,#103519 100%);
+    background-blend-mode:soft-light,overlay,multiply,normal;
+    box-shadow:inset 0 0 58px rgba(0,0,0,.78),inset 0 0 16px rgba(0,0,0,.92),inset 0 2px 2px rgba(255,255,255,.18);
+  }
+  #felt::before{
+    content:"";position:absolute;inset:0;border-radius:999px;z-index:0;pointer-events:none;opacity:.52;
+    background:
+      repeating-linear-gradient(2deg,rgba(238,255,235,.20) 0 .7px,transparent .7px 2.2px),
+      repeating-linear-gradient(92deg,rgba(0,0,0,.22) 0 .7px,transparent .7px 2.6px),
+      radial-gradient(ellipse at 28% 13%,rgba(255,255,255,.26),transparent 43%),
+      radial-gradient(ellipse at 76% 88%,rgba(0,0,0,.34),transparent 55%);
+    mix-blend-mode:soft-light;
+  }
+  #felt::after{
+    box-shadow:0 0 0 1px rgba(0,0,0,.38),inset 0 1px 2px rgba(255,255,255,.22),inset 0 -3px 7px rgba(0,0,0,.32);
+  }
+
+</style>
+</head>
+<body>
+<div id="fixed-table-controls" aria-label="Controles da mesa">
+  <button type="button" id="back-to-lobby" aria-label="Minimizar mesa" title="Minimizar mesa">−</button>
+  <button type="button" id="toggle-fullscreen" aria-label="Ativar tela cheia" title="Tela cheia">⛶</button>
+</div>
+
+<div id="phone">
+  <div id="top-bar">
+    <div class="top-pill">Aguardar</div>
+    <div class="top-pill">Hold'em 1 / 2</div>
+    <div class="top-pill">♠ IU POKER</div>
+  </div>
+
+  <div id="arena">
+    <div id="table-rail">
+      <div id="table-cushion">
+        <div id="felt">
+
+          <div id="watermark">
+            <div class="wm-title">IU POKER</div>
+            <div class="wm-sub">Mesa de Dinheiro Fictício</div>
+          </div>
+
+          <div id="center-hud">
+            <div id="blinds-info">Hold'em 1 / 2</div>
+            <div id="pot-badge">Pote total <span id="pot-val">0</span></div>
+          </div>
+
+          <div id="board"></div>
+
+          <div id="pot-chips">
+            <div class="chips-pile"></div>
+            <span id="chips-val">0</span>
+          </div>
+
+          <div id="dealer-btn" style="bottom: 28%; left: 16%;">D</div>
+
+          <div class="seat seat-0" id="seat-0">
+            <div class="hole" id="cards-0"></div>
+            <div class="av">
+              <div class="win-ring"></div>
+              🧝‍♀️
+              <span class="vpip">0</span>
+              <span class="flag">🇧🇷</span>
+              <div class="win-text">WIN</div>
+            </div>
+            <div class="win-gain" id="gain-0"></div>
+            <div class="plate">
+              <div class="p-name">SnazzyEldorado</div>
+              <div class="p-act" id="act-0"></div>
+              <div class="p-stack" id="stack-0">500</div>
+              <div class="timer-bar"><div class="timer-fill" id="timer-0"></div></div>
+            </div>
+          </div>
+
+          <div class="seat seat-1" id="seat-1">
+            <div class="hole" id="cards-1"></div>
+            <div class="av">
+              <div class="win-ring"></div>
+              🧔
+              <span class="vpip">72</span>
+              <span class="flag">🇷🇺</span>
+              <div class="win-text">WIN</div>
+            </div>
+            <div class="win-gain" id="gain-1"></div>
+            <div class="plate">
+              <div class="p-name">KennyRo</div>
+              <div class="p-act" id="act-1"></div>
+              <div class="p-stack" id="stack-1">500</div>
+              <div class="timer-bar"><div class="timer-fill" id="timer-1"></div></div>
+            </div>
+          </div>
+
+          <div class="seat seat-2" id="seat-2">
+            <div class="hole" id="cards-2"></div>
+            <div class="av">
+              <div class="win-ring"></div>
+              🤡
+              <span class="vpip">75</span>
+              <span class="flag">🇬🇧</span>
+              <div class="win-text">WIN</div>
+            </div>
+            <div class="win-gain" id="gain-2"></div>
+            <div class="plate">
+              <div class="p-name">Joke!</div>
+              <div class="p-act" id="act-2"></div>
+              <div class="p-stack" id="stack-2">500</div>
+              <div class="timer-bar"><div class="timer-fill" id="timer-2"></div></div>
+            </div>
+          </div>
+
+          <div class="seat seat-3" id="seat-3">
+            <div class="hole" id="cards-3"></div>
+            <div class="av">
+              <div class="win-ring"></div>
+              😎
+              <span class="vpip">0</span>
+              <span class="flag">🇹🇷</span>
+              <div class="win-text">WIN</div>
+            </div>
+            <div class="win-gain" id="gain-3"></div>
+            <div class="plate">
+              <div class="p-name">Faustiken</div>
+              <div class="p-act" id="act-3"></div>
+              <div class="p-stack" id="stack-3">500</div>
+              <div class="timer-bar"><div class="timer-fill" id="timer-3"></div></div>
+            </div>
+          </div>
+
+          <div class="seat seat-4" id="seat-4">
+            <div class="hole" id="cards-4"></div>
+            <div class="av">
+              <div class="win-ring"></div>
+              🤠
+              <span class="vpip">43</span>
+              <span class="flag">🇨🇦</span>
+              <div class="win-text">WIN</div>
+            </div>
+            <div class="win-gain" id="gain-4"></div>
+            <div class="plate">
+              <div class="p-name">Loncho777</div>
+              <div class="p-act" id="act-4"></div>
+              <div class="p-stack" id="stack-4">500</div>
+              <div class="timer-bar"><div class="timer-fill" id="timer-4"></div></div>
+            </div>
+          </div>
+
+          <div class="seat seat-5" id="seat-5">
+            <div class="hole" id="cards-5"></div>
+            <div class="av">
+              <div class="win-ring"></div>
+              🦊
+              <span class="vpip">31</span>
+              <span class="flag">🇬🇧</span>
+              <div class="win-text">WIN</div>
+            </div>
+            <div class="win-gain" id="gain-5"></div>
+            <div class="plate">
+              <div class="p-name">yannan sb</div>
+              <div class="p-act" id="act-5"></div>
+              <div class="p-stack" id="stack-5">500</div>
+              <div class="timer-bar"><div class="timer-fill" id="timer-5"></div></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <div id="sizing-row">
+      <button class="sz-btn" onclick="heroRaise(currentBet+50)">2x</button>
+      <button class="sz-btn" onclick="heroRaise(Math.max(currentBet+bigBlind,(currentBet||bigBlind)*3))">3x</button>
+      <button class="sz-btn" onclick="heroRaise(currentBet+Math.max(bigBlind,Math.floor(pot*0.5)))">1/2 Pote</button>
+      <button class="sz-btn" onclick="heroRaise(currentBet+Math.max(bigBlind,pot))">Pote</button>
+    </div>
+
+    <div id="act-row">
+      <button class="act-btn b-fold" id="btnFold" onclick="heroAction('fold')" disabled>Desistir</button>
+      <button class="act-btn b-call" id="btnCall" onclick="heroAction('call')" disabled>
+        <span id="callLabel">Passar</span>
+        <span class="btn-sub" id="callSub"></span>
+      </button>
+      <button class="act-btn b-raise" id="btnRaise" onclick="heroRaise(currentBet+50)" disabled>
+        <span>Aumentar</span>
+        <span class="btn-sub" id="raiseSub">50</span>
+      </button>
+      <button class="act-btn b-allin" id="btnAllIn" onclick="heroAction('allin')" disabled>
+        <span>ALL-IN</span>
+        <span class="btn-sub" id="allInSub">500</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+
+const SUITS=[
+ {code:'s',sym:'♠',cls:'s-spade'},{code:'h',sym:'♥',cls:'s-heart'},
+ {code:'d',sym:'♦',cls:'s-diamond'},{code:'c',sym:'♣',cls:'s-club'}
+];
+const RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const players=[
+ {id:0,name:'Você',stack:500,cards:[],bet:0,handContribution:0,folded:false,hero:true},
+ {id:1,name:'KennyRo',stack:500,cards:[],bet:0,handContribution:0,folded:false},
+ {id:2,name:'Joke!',stack:500,cards:[],bet:0,handContribution:0,folded:false},
+ {id:3,name:'Faustiken',stack:500,cards:[],bet:0,handContribution:0,folded:false},
+ {id:4,name:'Loncho777',stack:500,cards:[],bet:0,handContribution:0,folded:false},
+ {id:5,name:'yannan sb',stack:500,cards:[],bet:0,handContribution:0,folded:false}
+];
+const betCoords=[
+ {bottom:'20%',left:'50%',transform:'translateX(-50%)'},{bottom:'32%',left:'24%'},
+ {top:'32%',left:'24%'},{top:'20%',left:'50%',transform:'translateX(-50%)'},
+ {top:'32%',right:'24%'},{bottom:'32%',right:'24%'}
+];
+const dealerCoords=[
+ {bottom:'14%',left:'62%'},{bottom:'28%',left:'16%'},{top:'28%',left:'16%'},
+ {top:'14%',left:'38%'},{top:'28%',right:'16%'},{bottom:'28%',right:'16%'}
+];
+let deck=[],community=[],pot=0,currentBet=0,dealerIdx=1,timerInt=null,heroResolve=null;
+let handRunning=false,handNumber=0,smallBlind=10,bigBlind=20;
+const fmt=n=>Math.max(0,Math.floor(n)).toLocaleString('en-US');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const $=id=>document.getElementById(id);
+const statusEl=document.querySelector('#top-bar .top-pill');
+function status(t){if(statusEl)statusEl.textContent=t;}
+function buildDeck(){
+ deck=[];
+ for(const s of SUITS)for(const r of RANKS)deck.push({r,s});
+ for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+}
+function cardHTML(c){return '<div class="card '+c.s.cls+'"><div class="card-top"><span class="card-val">'+c.r+'</span><span class="card-suit-sm">'+c.s.sym+'</span></div><div class="card-suit-lg">'+c.s.sym+'</div></div>';}
+function updateUI(){
+ players.forEach(p=>{p.stack=Math.max(0,Math.floor(p.stack));$('stack-'+p.id).textContent=fmt(p.stack);});
+ $('pot-val').textContent=fmt(pot);
+ const pc=$('pot-chips');
+ if(pot>0){pc.classList.add('show');$('chips-val').textContent=fmt(pot);}else pc.classList.remove('show');
+}
+function setAction(id,label,cls){
+ const seat=$('seat-'+id),act=$('act-'+id);
+ seat.classList.remove('acted','folded','act-check','act-call','act-bet');
+ if(label){act.textContent=label;seat.classList.add('acted');if(cls)seat.classList.add(cls);}
+}
+function showBet(id,amt){
+ removeBet(id);if(amt<=0)return;
+ const el=document.createElement('div');el.className='bet-chip';el.id='bet-'+id;
+ Object.assign(el.style,betCoords[id]);
+ el.innerHTML='<span class="chip-dot"></span><span>'+fmt(amt)+'</span>';$('felt').appendChild(el);
+}
+function removeBet(id){const el=$('bet-'+id);if(el)el.remove();}
+function collectBets(){
+ players.forEach(p=>{p.bet=0;removeBet(p.id);if(!p.folded)setAction(p.id,null);});
+ currentBet=0;updateUI();
+}
+function stopTimers(){
+ if(timerInt)clearInterval(timerInt);timerInt=null;
+ players.forEach(p=>$('seat-'+p.id).classList.remove('turn'));
+}
+function startTimer(id,ms=18000){
+ stopTimers();const seat=$('seat-'+id),fill=$('timer-'+id);
+ seat.classList.add('turn');
+ fill.style.transition='none';fill.style.width='100%';fill.style.background='linear-gradient(90deg, #2ecc71, #a3e635)';
+ void fill.offsetWidth;
+ fill.style.transition='width '+ms+'ms linear, background-color 0.25s';
+ fill.style.width='0%';
+ const t0=Date.now();
+ timerInt=setInterval(()=>{
+  const pct=Math.max(0,100-((Date.now()-t0)/ms)*100);
+  if(pct<30)fill.style.background='#e74c3c';else if(pct<60)fill.style.background='#f1c40f';
+  if(pct<=0){stopTimers();if(id===0&&heroResolve)heroAction(currentBet>players[0].bet?'fold':'call');}
+ },50);
+}
+function placeBet(p,amt,label,cls){
+ p.stack=Math.max(0,Math.floor(p.stack));
+ const real=Math.min(p.stack,Math.max(0,Math.floor(amt)));
+ if(!real)return;
+ p.stack-=real;p.bet+=real;p.handContribution=(p.handContribution||0)+real;pot+=real;if(p.bet>currentBet)currentBet=p.bet;
+ setAction(p.id,label,cls);showBet(p.id,p.bet);updateUI();
+}
+async function dealHole(){
+ for(let round=0;round<2;round++)for(let i=0;i<players.length;i++){
+  const p=players[(dealerIdx+1+i)%players.length],c=deck.pop();p.cards.push(c);
+  const box=$('cards-'+p.id);
+  if(p.hero)box.insertAdjacentHTML('beforeend',cardHTML(c));
+  else box.insertAdjacentHTML('beforeend','<div class="mini-back"></div>');
+  await sleep(85);
+ }
+}
+async function dealBoard(count){
+ for(let i=0;i<count;i++){const c=deck.pop();community.push(c);$('board').insertAdjacentHTML('beforeend',cardHTML(c));await sleep(180);}
+}
+function enableHero(toCall){
+ $('btnFold').disabled=false;$('btnCall').disabled=false;$('btnRaise').disabled=false;$('btnAllIn').disabled=players[0].stack<=0;$('allInSub').textContent=fmt(players[0].stack);
+ $('sizing-row').classList.add('enabled');
+ const openingBet=toCall===0&&currentBet===0;
+ $('callLabel').textContent=toCall>0?'Pagar':(openingBet?'APOSTAR':'Passar');
+ $('callSub').textContent=toCall>0?fmt(Math.min(toCall,players[0].stack)):(openingBet?'10':'');
+ $('raiseSub').textContent='50';
+}
+function disableHero(){
+ $('btnFold').disabled=true;$('btnCall').disabled=true;$('btnRaise').disabled=true;$('btnAllIn').disabled=true;
+ $('sizing-row').classList.remove('enabled');
+}
+function heroAction(type){
+ if(!heroResolve)return;const done=heroResolve;heroResolve=null;disableHero();stopTimers();done({type});
+}
+function heroRaise(amount){
+ if(!heroResolve)return;const done=heroResolve;heroResolve=null;disableHero();stopTimers();done({type:'raise',amount});
+}
+function rankValue(r){return RANKS.indexOf(r)+2;}
+function evalFive(cards){
+ const vals=cards.map(c=>rankValue(c.r)).sort((a,b)=>b-a);
+ const counts={};vals.forEach(v=>counts[v]=(counts[v]||0)+1);
+ const groups=Object.keys(counts).map(Number).sort((a,b)=>counts[b]-counts[a]||b-a);
+ const flush=cards.every(c=>c.s.code===cards[0].s.code);
+ const unique=[...new Set(vals)];
+ let straight=0;
+ if(unique.length===5){if(unique[0]-unique[4]===4)straight=unique[0];else if(unique.join(',')==='14,5,4,3,2')straight=5;}
+ if(flush&&straight)return [8,straight];
+ if(counts[groups[0]]===4)return [7,groups[0],groups[1]];
+ if(counts[groups[0]]===3&&counts[groups[1]]===2)return [6,groups[0],groups[1]];
+ if(flush)return [5,...vals];
+ if(straight)return [4,straight];
+ if(counts[groups[0]]===3)return [3,groups[0],...groups.slice(1)];
+ if(counts[groups[0]]===2&&counts[groups[1]]===2)return [2,Math.max(groups[0],groups[1]),Math.min(groups[0],groups[1]),groups[2]];
+ if(counts[groups[0]]===2)return [1,groups[0],...groups.slice(1)];
+ return [0,...vals];
+}
+function compareRank(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x-y;}return 0;}
+function evaluate(cards){
+ let best=null;
+ for(let a=0;a<cards.length-4;a++)for(let b=a+1;b<cards.length-3;b++)
+ for(let c=b+1;c<cards.length-2;c++)for(let d=c+1;d<cards.length-1;d++)
+ for(let e=d+1;e<cards.length;e++){
+  const v=evalFive([cards[a],cards[b],cards[c],cards[d],cards[e]]);
+  if(!best||compareRank(v,best)>0)best=v;
+ }
+ return best||[0];
+}
+function handStrength(p){
+ if(community.length>=3){const category=evaluate(p.cards.concat(community))[0];const values=[.18,.38,.56,.68,.79,.85,.92,.97,.995];return [values[category]||.18];}
+ const a=rankValue(p.cards[0].r),b=rankValue(p.cards[1].r),hi=Math.max(a,b),lo=Math.min(a,b);
+ let score=(hi+lo)/28;
+ if(a===b)score=.52+a/35;
+ if(p.cards[0].s.code===p.cards[1].s.code)score+=.055;
+ if(hi-lo===1)score+=.035;
+ if(hi>=11)score+=.035;
+ return [score];
+}
+function botStyle(p){
+ const styles=[
+  {name:'cauteloso',tight:.10,aggression:.72,bluff:.025},
+  {name:'agressivo',tight:-.05,aggression:1.28,bluff:.09},
+  {name:'equilibrado',tight:0,aggression:1,bluff:.045},
+  {name:'seletivo',tight:.14,aggression:.88,bluff:.02},
+  {name:'imprevisível',tight:-.025,aggression:1.08,bluff:.075}
+ ];
+ return styles[(p.id-1+styles.length)%styles.length];
+}
+function botKnownHandStrength(p){
+ const cards=p.cards.concat(community);
+ if(community.length<3){
+  const a=rankValue(p.cards[0].r),b=rankValue(p.cards[1].r),hi=Math.max(a,b),lo=Math.min(a,b),gap=hi-lo;
+  let score=(hi+lo)/30;
+  if(a===b)score=.43+(a/14)*.43;
+  if(p.cards[0].s.code===p.cards[1].s.code)score+=.075;
+  if(gap===1)score+=.055;else if(gap===2)score+=.025;else if(gap>=5)score-=.045;
+  if(hi>=11&&lo>=10)score+=.075;
+  if(hi>=13&&lo>=9)score+=.035;
+  return Math.max(.08,Math.min(.94,score));
+ }
+ const score=evaluate(cards),category=score[0];
+ const bases=[.17,.39,.57,.70,.80,.86,.92,.975,.995];
+ let strength=bases[category]||.17;
+ const kicker=score.slice(1).reduce((sum,v,i)=>sum+v/Math.pow(15,i+2),0);
+ strength+=Math.min(.045,kicker);
+ const suits={};cards.forEach(c=>suits[c.s.code]=(suits[c.s.code]||0)+1);
+ const maxSuit=Math.max(...Object.values(suits));
+ if(category<5&&maxSuit===4)strength+=.075;
+ const vals=[...new Set(cards.map(c=>rankValue(c.r)))].sort((a,b)=>a-b);
+ let nearStraight=0;
+ for(let start=2;start<=10;start++){
+  const present=vals.filter(v=>v>=start&&v<=start+4).length;
+  nearStraight=Math.max(nearStraight,present);
+ }
+ if(category<4&&nearStraight>=4)strength+=.065;
+ return Math.max(.08,Math.min(.999,strength));
+}
+function botDecision(p,toCall){
+ const style=botStyle(p),strength=botKnownHandStrength(p);
+ const potOdds=toCall/Math.max(1,pot+toCall);
+ const effectiveStack=Math.max(1,Math.min(p.stack+toCall,players.filter(x=>!x.folded&&x.stack>0).reduce((m,x)=>Math.min(m,x.stack+x.bet),p.stack+toCall)));
+ const pressure=toCall/Math.max(1,effectiveStack);
+ const activeOpponents=players.filter(x=>x!==p&&!x.folded).length;
+ const multiwayPenalty=Math.max(0,activeOpponents-1)*.025;
+ const threshold=Math.max(.12,Math.min(.72,.17+potOdds*.72+style.tight+multiwayPenalty));
+ const canRaise=p.stack>toCall+bigBlind;
+ const value=strength-(potOdds*.58)-multiwayPenalty;
+ if(toCall===0){
+  const raiseChance=Math.max(.04,Math.min(.78,(strength-.48)*style.aggression));
+  if(canRaise&&strength>.57+style.tight&&Math.random()<raiseChance){
+   const sizing=currentBet>0?Math.max(currentBet*2,bigBlind*2):bigBlind*2;
+   return {type:'raise',target:Math.min(p.bet+p.stack,Math.max(currentBet+bigBlind,sizing))};
+  }
+  if(strength<.20+style.tight&&Math.random()<.12)return {type:'fold'};
+  return {type:'call'};
+ }
+ if((strength<threshold||pressure>.72&&strength<.78)&&Math.random()>(strength>.48?style.bluff:style.bluff*.35))return {type:'fold'};
+ const raiseEdge=.20+(style.aggression-1)*.12;
+ if(canRaise&&strength>.73+style.tight&&value>raiseEdge&&Math.random()<Math.min(.72,.16+style.aggression*.30)){
+  const sizing=Math.max(currentBet*2,p.bet+toCall+bigBlind*2);
+  return {type:'raise',target:Math.min(p.bet+p.stack,sizing)};
+ }
+ if(canRaise&&strength>.43&&strength<.62&&potOdds<.18&&Math.random()<style.bluff){
+  return {type:'raise',target:Math.min(p.bet+p.stack,Math.max(currentBet+bigBlind,p.bet+toCall+bigBlind*2))};
+ }
+ return {type:'call'};
+}
+async function bettingRound(startIdx){
+ let acted=new Set(),idx=startIdx,guard=0;
+ while(guard++<100){
+  const alive=players.filter(p=>!p.folded);
+  if(alive.length<=1)break;
+  const able=alive.filter(p=>p.stack>0);
+  if(able.every(p=>acted.has(p.id)&&p.bet===currentBet))break;
+  const p=players[idx];idx=(idx+1)%players.length;
+  if(p.folded||p.stack===0)continue;
+  const toCall=Math.max(0,currentBet-p.bet);
+  if(p.hero){
+   status('SUA VEZ');startTimer(0,25000);enableHero(toCall);
+   const dec=await new Promise(resolve=>{heroResolve=resolve;});
+   if(dec.type==='fold'){p.folded=true;setAction(0,'Desistir','folded');}
+   else if(dec.type==='call'){
+    if(toCall===0&&currentBet===0){const amount=Math.min(10,p.stack);placeBet(p,amount,amount===p.stack?'ALL-IN':'Apostar','act-bet');}
+    else {const amount=Math.min(toCall,p.stack);if(amount===0)setAction(0,'Passar','act-check');else placeBet(p,amount,amount===p.stack?'ALL-IN':'Pagar','act-call');}
+   }else if(dec.type==='raise'){
+    const target=Math.max(currentBet+50,Math.floor(dec.amount));
+    const add=Math.min(p.stack,Math.max(0,target-p.bet));
+    if(add>0)placeBet(p,add,add===p.stack?'ALL-IN':'Aumentar','act-bet');
+    acted.clear();
+   }else if(dec.type==='allin'){
+    const add=p.stack;
+    if(add>0)placeBet(p,add,'ALL-IN','act-bet');
+    acted.clear();
+   }
+   acted.add(0);
+  }else{
+   status(p.name+' pensando');startTimer(p.id,25000);await sleep(1600+Math.random()*2200);stopTimers();
+   const dec=botDecision(p,toCall);
+   if(dec.type==='fold'){p.folded=true;setAction(p.id,'Desistir','folded');}
+   else if(dec.type==='raise'){
+    const target=Math.max(currentBet+bigBlind,dec.target);
+    const add=Math.min(p.stack,Math.max(0,target-p.bet));
+    if(add>toCall){placeBet(p,add,add===p.stack?'ALL-IN':'Aumentar','act-bet');acted.clear();}
+    else if(toCall>0){const amount=Math.min(toCall,p.stack);placeBet(p,amount,amount===p.stack?'ALL-IN':'Pagar','act-call');}
+    else setAction(p.id,'Passar','act-check');
+   }else if(toCall>0)placeBet(p,Math.min(toCall,p.stack),'Pagar','act-call');
+   else setAction(p.id,'Passar','act-check');
+   acted.add(p.id);
+  }
+  await sleep(250);
+ }
+ disableHero();stopTimers();
+}
+function revealBots(contenders){
+ contenders.forEach(p=>{if(!p.hero){
+  const box=$('cards-'+p.id);box.innerHTML=cardHTML(p.cards[0])+cardHTML(p.cards[1]);
+  box.querySelectorAll('.card').forEach(el=>{el.style.width='36px';el.style.height='50px';});
+ }});
+}
+async function showdown(){
+ const contenders=players.filter(p=>!p.folded);revealBots(contenders);await sleep(500);
+ const scores=new Map(contenders.map(p=>[p,evaluate(p.cards.concat(community))]));
+ const levels=[...new Set(players.map(p=>p.handContribution||0).filter(v=>v>0))].sort((a,b)=>a-b);
+ const gains=new Map();let previous=0;
+ for(const level of levels){
+  const contributors=players.filter(p=>(p.handContribution||0)>=level);
+  const amount=(level-previous)*contributors.length;previous=level;
+  const eligible=contributors.filter(p=>!p.folded);if(!amount||!eligible.length)continue;
+  let best=null,winners=[];
+  eligible.forEach(p=>{const score=scores.get(p),cmp=best?compareRank(score,best):1;if(cmp>0){best=score;winners=[p]}else if(cmp===0)winners.push(p)});
+  const share=Math.floor(amount/winners.length),remainder=amount-share*winners.length;
+  winners.forEach((p,i)=>gains.set(p,(gains.get(p)||0)+share+(i===0?remainder:0)));
+ }
+ gains.forEach((gain,p)=>{p.stack+=gain;$('seat-'+p.id).classList.add('winner');$('gain-'+p.id).textContent=fmt(gain)});
+ const prize=pot;pot=0;updateUI();status([...gains.keys()].map(p=>p.hero?'VOCÊ venceu':p.name+' venceu').join(' / ')+' · '+fmt(prize));
+}
+async function finishByFold(winner){
+ const prize=pot;winner.stack+=pot;pot=0;updateUI();
+ $('seat-'+winner.id).classList.add('winner');$('gain-'+winner.id).textContent=fmt(prize);
+ status(winner.hero?'VOCÊ levou o pote':' '+winner.name+' levou o pote');
+}
+async function playHand(){
+ if(handRunning)return;handRunning=true;handNumber++;
+ buildDeck();community=[];$('board').innerHTML='';pot=0;currentBet=0;
+ players.forEach(p=>{
+  p.cards=[];p.bet=0;p.handContribution=0;p.folded=false;
+  const seat=$('seat-'+p.id);seat.classList.remove('winner','acted','folded','act-check','act-call','act-bet');
+  $('cards-'+p.id).innerHTML='';$('gain-'+p.id).textContent='';removeBet(p.id);setAction(p.id,null);
+ });
+ if(players[0].stack<=0){handRunning=false;status('SEM FICHAS · AGUARDANDO RECARGA');updateUI();return;}
+ dealerIdx=(dealerIdx+1)%players.length;Object.assign($('dealer-btn').style,dealerCoords[dealerIdx]);
+ const sb=(dealerIdx+1)%players.length,bb=(dealerIdx+2)%players.length;
+ placeBet(players[sb],smallBlind,'Small blind','act-bet');placeBet(players[bb],bigBlind,'Big blind','act-bet');
+ updateUI();status('DISTRIBUINDO');await dealHole();await sleep(250);
+ await bettingRound((bb+1)%players.length);
+ if(players.filter(p=>!p.folded).length===1){await finishByFold(players.find(p=>!p.folded));}
+ else{
+  collectBets();
+  if(players.filter(p=>!p.folded).length>1){
+   const streets=[{count:3,label:'FLOP'},{count:1,label:'TURN'},{count:1,label:'RIVER'}];
+   for(const street of streets){
+    if(players.filter(p=>!p.folded).length<=1)break;
+    status(street.label);await dealBoard(street.count);collectBets();
+    if(players.filter(p=>!p.folded&&p.stack>0).length>1)await bettingRound((dealerIdx+1)%6);
+    collectBets();
+   }
+   if(players.filter(p=>!p.folded).length>1)await showdown();
+   else await finishByFold(players.find(p=>!p.folded));
+  }else await finishByFold(players.find(p=>!p.folded));
+ }
+ collectBets();handRunning=false;
+ if(players[0].stack>0){
+  status('PRÓXIMA MÃO EM 3s');
+  setTimeout(()=>{if(!handRunning&&players[0].stack>0)playHand();},3000);
+ }else{
+  status('SEM FICHAS · AGUARDANDO RECARGA');
+ }
+}
+function startNextHand(){if(handRunning)return;status('NOVA MÃO');playHand();}
+
+function goToLobby(){
+ try{window.parent.postMessage({type:'IU_POKER_MINIMIZE_TABLE'},'*')}catch(err){console.warn('Não foi possível minimizar a mesa:',err)}
+}
+async function toggleTableFullscreen(){
+ try{
+  if(document.fullscreenElement){
+   await document.exitFullscreen();
+  }else{
+   const target=document.documentElement;
+   if(target.requestFullscreen) await target.requestFullscreen();
+   else if(target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+   else if(document.documentElement.webkitRequestFullscreen) document.documentElement.webkitRequestFullscreen();
+  }
+ }catch(err){
+  console.warn('Tela cheia não disponível neste navegador:',err);
+ }
+}
+
+window.onload=()=>{
+ const backButton=document.getElementById('back-to-lobby');
+ const fullscreenButton=document.getElementById('toggle-fullscreen');
+ if(backButton)backButton.addEventListener('click',goToLobby);
+ if(fullscreenButton)fullscreenButton.addEventListener('click',toggleTableFullscreen);
+ updateUI();disableHero();
+ if(statusEl){statusEl.textContent='INICIAR PARTIDA';statusEl.style.cursor='pointer';statusEl.addEventListener('click',startNextHand);}
+ playHand();
+};
+
+
+</script>
+</body>
+</html>

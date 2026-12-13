@@ -1,0 +1,4 @@
+PASTA PARA REFERENCIA DA MESA DE POKER
+
+Envie aqui o arquivo completo mesa-poker.html.
+Esta pasta e separada do codigo publicado do site IU POKER. O arquivo sera usado apenas para analisar e integrar o visual aprovado, preservando a logica atual do jogo.

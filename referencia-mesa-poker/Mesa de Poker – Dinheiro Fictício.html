@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mesa de Poker – Dinheiro Fictício</title>
+<meta name="claude:search" content="Mesa de poker Hold’em animada em formato de celular, com seis jogadores, cartas comunitárias, fichas, pote e botão de dealer. A mão roda sozinha em loop: apostas, flop, turn, river e showdown. Visual verde de app de poker online.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--page:#e9ebe9;--bar:#1b1b1b;--ui:#2a2a2a;--txt:#e8e8e8;--gold:#f5d44a;--felt1:#2f9a3f;--felt2:#16662a;--felt3:#0e4a1e;--rim:#141414;--card:#fafafa;--red:#d6202a;--blk:#16181a;--back:#7a1f2e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0b0b0b}}
+:root[data-theme="dark"]{--page:#0b0b0b}
+html,body{height:100%;margin:0}
+body{background:var(--page);display:flex;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#phone{position:relative;height:100%;max-height:900px;aspect-ratio:9/16;max-width:100%;background:#2d2d2d repeating-radial-gradient(circle at 0 0,#ffffff07 0 1px,transparent 1px 4px);overflow:hidden;color:var(--txt)}
+#top{position:absolute;top:0;left:0;right:0;height:9%;background:var(--bar);display:flex;align-items:center;gap:8px;padding:0 4%;font-size:clamp(10px,2.4vh,14px)}
+.pill{border:1.5px solid #ddd;border-radius:20px;padding:3px 10px}
+#table{position:absolute;left:-6%;right:-6%;top:15%;bottom:6%;border-radius:50%;background:linear-gradient(165deg,#4a4a4a,#292929 30%,#202020 60%,#0b0b0b);padding:3.2%;box-shadow:0 0 0 2px #3c3c3c,0 14px 34px #000c,inset 0 2px 3px #ffffff30,inset 0 -3px 6px #000}
+#felt{position:relative;width:100%;height:100%;border-radius:50%;background:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27160%27%20height=%27160%27%3E%3Cfilter%20id=%27n%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%27.9%27%20numOctaves=%272%27%20stitchTiles=%27stitch%27/%3E%3CfeColorMatrix%20values=%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20.1%200%27/%3E%3C/filter%3E%3Crect%20width=%27160%27%20height=%27160%27%20filter=%27url%28%23n%29%27/%3E%3C/svg%3E),radial-gradient(ellipse at 50% 68%,#2f8b3e,#2b7236 36%,#216029 66%,#133f1b);box-shadow:inset 0 0 60px #000a,inset 0 8px 28px #0008}
+#felt:after{content:"";position:absolute;inset:7% 9%;border-radius:50%;border:1px solid #ffffff14;pointer-events:none}
+#logo{position:absolute;left:50%;top:56%;transform:translateX(-50%);text-align:center;opacity:.28;font-weight:800;letter-spacing:2px;font-size:clamp(16px,4.2vh,30px);transition:opacity .4s}
+#logo small{display:block;font-size:.4em;font-weight:500;letter-spacing:0}
+#info{position:absolute;left:50%;top:25%;transform:translateX(-50%);text-align:center;font-size:clamp(9px,1.9vh,12px);color:#cfe6d2;white-space:nowrap}
+#pot{display:inline-block;margin-top:5px;background:linear-gradient(#1c4d24,#123517);box-shadow:inset 0 1px 0 #ffffff1c,0 2px 5px #0007;border:1px solid #0a2a10;border-radius:14px;padding:4px 16px;color:#fff;font-size:clamp(10px,2vh,13px)}
+#pot b{display:block;color:var(--gold);font-size:1.25em}
+#board{position:absolute;left:50%;top:41%;transform:translateX(-50%);display:flex;justify-content:center;gap:1.6%;width:62%}
+.card{flex:0 0 18.4%;aspect-ratio:5/7;container-type:inline-size;border-radius:6px;background:linear-gradient(160deg,#fff,#ececec 70%,#d6d6d6);position:relative;font-weight:700;box-shadow:0 3px 6px #0008,0 0 0 .5px #0003,inset 0 0 0 1px #fff;transform-style:preserve-3d}
+.card .r{position:absolute;left:9%;top:5%;font-size:26cqw;line-height:1}
+.card .s{position:absolute;right:10%;bottom:6%;font-size:52cqw;line-height:1}
+.card.red{color:var(--red)}.card.blk{color:var(--blk)}
+.card.deal{animation:flip .5s ease-out both}
+@keyframes flip{from{transform:translateY(-30px) rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+#boardchips{position:absolute;left:50%;top:54%;transform:translateX(-50%);text-align:center;font-size:clamp(9px,1.9vh,12px);color:#fff;opacity:0;transition:opacity .3s}
+#boardchips i{display:block;width:20px;height:9px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(ellipse,#ffe98a,#e0a92a);box-shadow:0 2px 0 #9a6f12,0 4px 0 #f2c14a,0 6px 0 #9a6f12,0 8px 0 #f2c14a,0 10px 0 #9a6f12,0 13px 4px #0009}
+#btn{position:absolute;width:5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe36a,#e6b21f 70%,#a87a0a);color:#6a4a00;font-weight:800;font-size:clamp(8px,1.8vh,12px);display:flex;align-items:center;justify-content:center;transition:all .6s;box-shadow:0 2px 4px #0006}
+.seat{position:absolute;width:20%;container-type:inline-size;text-align:center;transform:translate(-50%,-38%)}
+.av{width:74%;aspect-ratio:1;border-radius:50%;margin:0 auto;border:2.5px solid #6a6054;box-shadow:0 3px 7px #000b,inset 0 0 10px #000a;overflow:hidden;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5vh,36px)}
+.hole{position:absolute;left:50%;top:-2%;transform:translateX(-50%);display:flex;z-index:2;width:64%;transition:opacity .3s}
+.hole .card{box-shadow:none;flex:1}
+.hole .card.back{background:radial-gradient(circle at 30% 20%,#8c3b3d,#6f2d2f 55%,#4a1a1e),repeating-linear-gradient(45deg,#0000 0 3px,#ffffff12 3px 4px);box-shadow:inset 0 0 0 1.5px #ffffff2e,0 2px 4px #0008}
+.hole .card+.card{margin-left:-6%}
+.av svg{width:100%;height:100%;display:block}
+.hole .card:first-child{transform:rotate(-5deg)}.hole .card:last-child{transform:rotate(5deg)}
+.plate{position:relative;z-index:3;margin-top:-20%;background:linear-gradient(#3a3a3a,#1f1f1f 45%,#121212);border-radius:7px;box-shadow:0 3px 6px #000a,inset 0 1px 0 #ffffff25;padding:3px 2px;font-size:clamp(8px,1.8vh,12px);line-height:1.3;border:1px solid #333;transition:box-shadow .3s}
+.plate .n{color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate .c{color:#fff}
+.me .n{color:#f08a3c}
+.tag{position:absolute;left:-4%;top:-8%;z-index:4;background:#111;border:1px solid #555;color:#fff;font-size:clamp(7px,1.6vh,10px);padding:0 4px;border-radius:3px}
+.act{position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:5;background:#fff;color:#111;font-size:clamp(7px,1.5vh,10px);padding:1px 6px;border-radius:3px;opacity:0;transition:opacity .25s;white-space:nowrap}
+.act.on{opacity:1}
+.turn .plate{box-shadow:0 0 0 2px #fff,0 0 10px #fff9}
+.tbar{position:absolute;left:3px;right:3px;bottom:-7px;height:4px;border-radius:2px;background:#0b0b0bdd;box-shadow:0 1px 2px #000a;overflow:hidden;opacity:0;transition:opacity .2s}
+.tbar i{display:block;height:100%;width:100%;border-radius:2px;background:linear-gradient(#eaf84a,#a9d11c);transform-origin:left center}
+.turn .tbar{opacity:1}
+.turn .tbar i{animation:tmr 2.4s linear both}
+@keyframes tmr{from{transform:scaleX(1)}to{transform:scaleX(.12)}}
+.fold .av,.fold .plate{opacity:.45}
+.fold .hole{opacity:0}
+.bet{position:absolute;display:flex;align-items:center;gap:3px;font-size:clamp(8px,1.8vh,12px);color:#fff;opacity:0;transition:all .5s;transform:translate(-50%,-50%)}
+.bet:before{content:"";width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a678ff,#6a2fd6 70%);box-shadow:0 0 0 2px #fff6,0 2px 3px #0009}
+.bet.on{opacity:1}
+.win{position:absolute;left:50%;top:45%;width:0;height:0;z-index:6;pointer-events:none}
+.win i,.win .wt{position:absolute;opacity:0}
+.win .wt{left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font:900 44cqw/1 Georgia,"Times New Roman",serif;letter-spacing:-.03em;color:transparent;background:linear-gradient(#fffaf0 0%,#f8dd8e 32%,#d9a23e 56%,#8a5516 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 .06em 0 #4a2a08) drop-shadow(0 0 .12em #ffae3a99)}
+.win .ring{left:0;top:-30cqw;width:122cqw;height:122cqw;margin:-61cqw 0 0 -61cqw;border-radius:50%;border:2px solid transparent;border-top-color:#ffe08a;border-right-color:#ffb33a;border-left-color:#ffb33a55;filter:drop-shadow(0 0 5px #ffb33a)}
+.win .ring2{left:0;top:13cqw;width:120cqw;height:26cqw;margin:-13cqw 0 0 -60cqw;border-radius:50%;border-bottom:2px solid #ffd36b;filter:drop-shadow(0 0 5px #ffb33a)}
+.win .spark{left:46cqw;top:-58cqw;width:13cqw;height:13cqw;margin:-6cqw;background:#fff6cf;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.win.on .wt{animation:winpop .8s cubic-bezier(.2,1.3,.4,1) both}
+.win.on .ring{animation:ringspin 1.8s ease-out both}
+.win.on .ring2{animation:ringfade 1.8s ease-out both}
+.win.on .spark{animation:twinkle 1.2s ease-in-out .2s 2 both}
+@keyframes winpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3);filter:brightness(2.6) drop-shadow(0 0 .3em #fff)}40%{opacity:1;transform:translate(-50%,-50%) scale(1.28);filter:brightness(1.7) drop-shadow(0 0 .3em #ff9a2a)}100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:brightness(1) drop-shadow(0 .06em 0 #4a2a08)}}
+@keyframes ringspin{0%{opacity:0;transform:rotate(-60deg) scale(.7)}25%{opacity:1}100%{opacity:.85;transform:rotate(120deg) scale(1)}}
+@keyframes ringfade{0%{opacity:0;transform:scaleX(.6)}30%{opacity:1}100%{opacity:.8;transform:scaleX(1)}}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+
+#toast{position:absolute;right:3%;bottom:2%;background:#333e;border-radius:6px;padding:10px 14px;font-size:clamp(9px,2vh,13px);display:flex;gap:8px;align-items:center;z-index:9}
+#toast:before{content:"✓";color:#4bd964;font-weight:800}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div id="top"><span class="pill">A aguardar</span><span>⌄</span><span style="margin-left:auto">⋮</span></div>
+  <div id="table"><div id="felt">
+    <div id="logo">MESA<small>Mesa de Dinheiro Fictício</small></div>
+    <div id="info">Hold’em, 200 / 500<br><span id="pot">Pote total<b id="potv">0</b></span></div>
+    <div id="board"></div>
+    <div id="boardchips"><i></i><span id="bc"></span></div>
+    <div id="btn">D</div>
+    <div id="seats"></div>
+  </div></div>
+  <div id="toast">Aguarde os Blinds</div>
+</div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+// seats: x,y em % do felt; bet = posição da aposta
+var P=[
+ {n:"Faustken",c:49500,x:50,y:5,bx:50,by:19,av:"🥷",bg:"#6a3a2a",hc:["K♠","J♥"]},
+ {n:"Joke!!",c:25901,x:17,y:23,bx:27,by:34,av:"🤡",bg:"#2f4f7a",hc:["4♥","K♣"]},
+ {n:"Loncho977",c:44575,x:83,y:23,bx:73,by:34,av:"🃏",bg:"#6a2a6a",hc:["8♣","8♦"]},
+ {n:"KennyRo",c:175304,x:17,y:56,bx:28,by:47,av:"🏳",bg:"#c8c8e8",hc:["Q♠","7♦"]},
+ {n:"yannan sb",c:190156,x:83,y:56,bx:72,by:47,av:"💤",bg:"#4a3a22",hc:["2♠","3♦"],out:1},
+ {n:"SnazzyEldorado",c:10000,x:20,y:78,bx:34,by:66,av:"🧙‍♀️",bg:"#5a4a3a",me:1,hc:["A♦","Q♣"]}
+];
+var AV={ninja:`<svg viewBox='0 0 100 100'><defs><radialGradient id='gn' cx='.5' cy='.4' r='.7'><stop offset='0' stop-color='#7a4a38'/><stop offset='1' stop-color='#2a1610'/></radialGradient></defs><rect width='100' height='100' fill='url(#gn)'/><path d='M15 100C15 70 30 58 50 58s35 12 35 42z' fill='#161616'/><ellipse cx='50' cy='45' rx='24' ry='26' fill='#222'/><rect x='26' y='36' width='48' height='14' rx='7' fill='#e8b48a'/><circle cx='40' cy='43' r='3' fill='#111'/><circle cx='60' cy='43' r='3' fill='#111'/><rect x='24' y='52' width='52' height='5' fill='#b01020'/></svg>`,clown:`<svg viewBox='0 0 100 100'><defs><radialGradient id='gc' cx='.5' cy='.3' r='.8'><stop offset='0' stop-color='#4b79b8'/><stop offset='1' stop-color='#1c2f52'/></radialGradient></defs><rect width='100' height='100' fill='url(#gc)'/><circle cx='22' cy='48' r='13' fill='#e23b2a'/><circle cx='78' cy='48' r='13' fill='#e23b2a'/><ellipse cx='50' cy='52' rx='26' ry='29' fill='#f6efe6'/><path d='M26 30Q50 4 74 30Q50 22 26 30Z' fill='#f2c230'/><circle cx='40' cy='46' r='4' fill='#222'/><circle cx='60' cy='46' r='4' fill='#222'/><circle cx='50' cy='58' r='7' fill='#e5281f'/><path d='M36 69Q50 82 64 69Q50 74 36 69Z' fill='#d11'/></svg>`,jester:`<svg viewBox='0 0 100 100'><defs><radialGradient id='gj' cx='.5' cy='.3' r='.8'><stop offset='0' stop-color='#8a3fa8'/><stop offset='1' stop-color='#2a1040'/></radialGradient></defs><rect width='100' height='100' fill='url(#gj)'/><ellipse cx='50' cy='56' rx='24' ry='27' fill='#f4ece2'/><path d='M24 38L14 12L38 28L50 6L62 28L86 12L76 38Q50 30 24 38Z' fill='#e8b02a'/><circle cx='14' cy='12' r='4' fill='#d33'/><circle cx='86' cy='12' r='4' fill='#d33'/><circle cx='50' cy='6' r='4' fill='#3a8'/><circle cx='41' cy='52' r='3.5' fill='#222'/><circle cx='59' cy='52' r='3.5' fill='#222'/><circle cx='50' cy='62' r='5' fill='#d22'/><path d='M38 72Q50 82 62 72' stroke='#c11' stroke-width='3' fill='none'/></svg>`,flag:`<svg viewBox='0 0 100 100'><rect width='100' height='34' fill='#f2f2f2'/><rect y='33' width='100' height='34' fill='#1f4fb5'/><rect y='66' width='100' height='34' fill='#d52b1e'/></svg>`,zz:`<svg viewBox='0 0 100 100'><defs><radialGradient id='gz' cx='.5' cy='.4' r='.7'><stop offset='0' stop-color='#5a4630'/><stop offset='1' stop-color='#241a10'/></radialGradient></defs><rect width='100' height='100' fill='url(#gz)'/><text x='26' y='64' font-size='42' font-weight='900' fill='#2a7fe0' font-family='Arial'>Zz</text></svg>`,hero:`<svg viewBox='0 0 100 100'><defs><radialGradient id='gw' cx='.5' cy='.3' r='.8'><stop offset='0' stop-color='#6b5a45'/><stop offset='1' stop-color='#1f1812'/></radialGradient><linearGradient id='ga' x1='0' x2='1'><stop offset='0' stop-color='#9aa0a6'/><stop offset='1' stop-color='#4a4f55'/></linearGradient></defs><rect width='100' height='100' fill='url(#gw)'/><path d='M10 100C12 76 30 68 50 68s38 8 40 32z' fill='url(#ga)'/><path d='M28 50Q26 18 50 16Q74 18 72 50L66 70L34 70Z' fill='#e8d09a'/><ellipse cx='50' cy='46' rx='17' ry='21' fill='#f1c9a5'/><path d='M33 40Q50 22 67 40Q60 30 50 30Q40 30 33 40Z' fill='#e8d09a'/><circle cx='43' cy='47' r='2.5' fill='#2a3a2a'/><circle cx='57' cy='47' r='2.5' fill='#2a3a2a'/><path d='M45 58Q50 62 55 58' stroke='#b0605a' stroke-width='2' fill='none'/></svg>`};
+["ninja","clown","jester","flag","zz","hero"].forEach(function(k,i){P[i].av=AV[k]});
+var seatsEl=$("#seats"),els=[];
+P.forEach(function(p,i){
+  var d=document.createElement("div");d.className="seat"+(p.me?" me":"");d.style.left=p.x+"%";d.style.top=p.y+"%";
+  d.innerHTML='<div class="act"></div><div class="hole"><div class="card back"></div><div class="card back"></div></div><div class="av" style="background:'+p.bg+'">'+p.av+'</div><div class="plate"><div class="n">'+(p.out?"Sitting Out":"")+'</div><div class="n">'+p.n+'</div><div class="c"></div><div class="tbar"><i></i></div></div><div class="tag">0</div><div class="win"><i class="ring"></i><i class="ring2"></i><i class="spark"></i><span class="wt">WIN</span></div>';
+  if(p.out){d.querySelector(".hole").style.display="none"}
+  seatsEl.appendChild(d);
+  var b=document.createElement("div");b.className="bet";b.style.left=p.bx+"%";b.style.top=p.by+"%";seatsEl.appendChild(b);
+  var w=d.querySelector(".win");
+  els.push({s:d,b:b,w:w,c:d.querySelector(".c"),a:d.querySelector(".act"),h:d.querySelector(".hole")});
+});
+function fmt(n){return n.toLocaleString("en-US")}
+function stacks(){P.forEach(function(p,i){els[i].c.textContent=fmt(p.c)})}
+function mk(code,cls){
+  var r=code.slice(0,-1),s=code.slice(-1),red=(s==="♥"||s==="♦");
+  var d=document.createElement("div");d.className="card "+(red?"red":"blk")+(cls?" "+cls:"");
+  d.innerHTML='<span class="r">'+r+'<br>'+s+'</span><span class="s">'+s+'</span>';return d;
+}
+var board=$("#board"),pot=0,stk=[];
+function setPot(v){pot=v;$("#potv").textContent=fmt(v);$("#bc").textContent=v?fmt(v):"";$("#boardchips").style.opacity=(v&&board.children.length)?1:0}
+function bet(i,v){var e=els[i].b;e.textContent=v?fmt(v):"";e.classList.toggle("on",!!v)}
+function say(i,t){var a=els[i].a;a.textContent=t;a.classList.add("on");setTimeout(function(){a.classList.remove("on")},1100)}
+function turn(i){els.forEach(function(e,k){e.s.classList.toggle("turn",k===i)})}
+function btn(i){var b=$("#btn"),p=P[i];b.style.left=(p.x>50?p.x-1:p.x+1)+"%";b.style.top=(p.y+14)+"%"}
+function sweep(){els.forEach(function(e,i){bet(i,0)})}
+function deal(c){board.appendChild(mk(c,"deal"))}
+function reset(){
+  board.innerHTML="";setPot(0);sweep();turn(-1);
+  P.forEach(function(p,i){p.c=[49500,25901,44575,175304,190156,10000][i];els[i].s.classList.remove("fold");els[i].w.classList.remove("on");
+    if(!p.out){els[i].h.style.display="";els[i].h.innerHTML='<div class="card back"></div><div class="card back"></div>';els[i].h.style.opacity=1}});
+  $("#logo").style.opacity=.28;stacks();btn(2);
+}
+function show(i){var h=els[i].h;h.innerHTML="";P[i].hc.forEach(function(c){h.appendChild(mk(c))});h.style.opacity=1}
+var T=[
+ [600,function(){$("#logo").style.opacity=.28;bet(1,500);bet(2,500);bet(0,500)}],
+ [1400,function(){turn(2);say(2,"Fazer call")}],
+ [1400,function(){turn(1);say(1,"Passar");bet(3,200)}],
+ [1600,function(){sweep();setPot(2000);$("#logo").style.opacity=.1;deal("2♣");deal("2♥");deal("K♦")}],
+ [1800,function(){turn(0);say(0,"Fazer call")}],
+ [1600,function(){turn(1);say(1,"Passar")}],
+ [1400,function(){setPot(4000);deal("9♣")}],
+ [2000,function(){turn(2);say(2,"Fazer call");P[0].c-=1000;P[2].c-=1000;stacks()}],
+ [1600,function(){setPot(8000);deal("A♣")}],
+ [2000,function(){turn(0);say(0,"Fazer call");P[0].c-=3000;P[1].c-=3000;stacks()}],
+ [1800,function(){setPot(16000);turn(-1);show(0);show(1)}],
+ [1600,function(){els[0].s.classList.add("fold");els[1].w.classList.add("on");P[1].c+=16000;stacks();setPot(0)}],
+ [2600,function(){board.innerHTML="";$("#boardchips").style.opacity=0;els[1].w.classList.remove("on");$("#logo").style.opacity=.35}],
+ [1500,function(){}]
+];
+var k=0;
+function run(){
+  if(k===0){reset()}
+  var t=T[k];setTimeout(function(){t[1]();k=(k+1)%T.length;run()},t[0]);
+}
+reset();run();
+})();
+</script>
+</body>
+</html>

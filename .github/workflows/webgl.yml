@@ -1,0 +1,108 @@
+name: IU POKER - Unity WebGL
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/webgl.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-webgl:
+    name: Buildar jogo para navegador
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      UNITY_NO_CLI_INVOKED_TELEMETRY: "1"
+      UNITY_NO_CRASH_REPORT: "1"
+      UNITY_NO_UPDATE_CHECK: "1"
+      UNITY_NO_CONSENT_PROMPT: "1"
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Instalar dependências do Unity
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libglu1-mesa libgl1 libgconf-2-4 unzip
+
+      - name: Instalar Unity CLI oficial
+        run: |
+          curl -fsSL https://unity.com/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Entrar na conta Unity
+        run: |
+          echo "Abra o link temporário deste passo e autorize sua conta Unity Personal."
+          timeout 10m unity auth login
+          unity auth status
+
+      - name: Ativar licença Unity Personal
+        run: |
+          unity license activate --personal --accept-eula --non-interactive
+          unity license status
+          test -s "$HOME/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml"
+
+      - name: Instalar Unity 2022.3.62f1 com suporte WebGL
+        run: |
+          unity install 2022.3.62f1 -m webgl --cm --accept-eula
+          unity editors --installed
+          EDITOR_PATH="$(find "$HOME" -type f -path '*/2022.3.62f1/Editor/Unity' -print -quit 2>/dev/null)"
+          if [ -z "$EDITOR_PATH" ]; then
+            echo "Não encontrei o Unity Editor 2022.3.62f1."
+            exit 1
+          fi
+          echo "UNITY_EDITOR_PATH=$EDITOR_PATH" >> "$GITHUB_ENV"
+
+      - name: Confirmar licença Personal
+        run: |
+          test -s "$HOME/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml"
+          echo "Licença Unity Personal ativada."
+
+      - name: Gerar cena, validar regras e compilar WebGL
+        shell: bash
+        run: |
+          set -o pipefail
+          "$UNITY_EDITOR_PATH" \
+            -batchmode \
+            -nographics \
+            -accept-apiupdate \
+            -projectPath "$GITHUB_WORKSPACE" \
+            -executeMethod IUPoker.Editor.IUPokerBuild.BuildWebGL \
+            -logFile "$GITHUB_WORKSPACE/unity-webgl-build.log" \
+            -quit
+
+      - name: Diagnosticar falha do Unity
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f unity-webgl-build.log ]; then
+            grep -n -E -i "error|exception|failed|failure|crash|fatal" unity-webgl-build.log | tail -200 || true
+            tail -200 unity-webgl-build.log
+          fi
+
+      - name: Validar arquivos WebGL
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s site/public/game/index.html
+          test -d site/public/game/Build
+          find site/public/game/Build -type f -size +0c | grep -q .
+          echo "WebGL gerado:"
+          du -sh site/public/game
+          find site/public/game/Build -maxdepth 1 -type f -printf '%f %k KB\n'
+
+      - name: Publicar artefato WebGL
+        uses: actions/upload-artifact@v4
+        with:
+          name: IU-POKER-WebGL
+          path: site/public/game/
+          if-no-files-found: error
+          retention-days: 14

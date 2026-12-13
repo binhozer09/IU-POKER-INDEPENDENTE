@@ -1,0 +1,10 @@
+# IU POKER — proteção de código
+# O GitHub exige ativar "Require a pull request" e "Require review from Code Owners"
+# nas regras de proteção da branch main para tornar esta exigência obrigatória.
+* @binhozer09
+
+# Áreas críticas: qualquer alteração deve ser revisada pelo proprietário.
+ /site/public/index.html @binhozer09
+/site/public/mesa-nova/ @binhozer09
+/supabase/ @binhozer09
+/.github/ @binhozer09

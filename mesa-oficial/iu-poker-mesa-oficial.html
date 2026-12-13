@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<!--
+INSTRUÇÃO OBRIGATÓRIA — PRESERVAÇÃO INTEGRAL DO CÓDIGO E DO LAYOUT:
+
+Use este arquivo HTML/CSS/JS EXATAMENTE como ele está, como a base oficial e definitiva da mesa de poker.
+
+Regras estritas (NÃO ALTERAR):
+1. Não reescreva, não simplifique e não substitua a estrutura HTML, as classes CSS nem a lógica JavaScript desta mesa.
+2. Mantenha 100% intactos o visual oval vertical, a textura de feltro com ruído (feTurbulence), a borda de couro acolchoada, as proporções dos 6 assentos, o baralho de 4 cores, o pote central com pilha de fichas e o botão Dealer (D).
+3. Preserve todas as animações originais: a distribuição sequencial das cartas (cardDealPop), a barrinha de tempo progressiva (turn-timer-fill mudando de verde para amarelo e vermelho), a movimentação das fichas apostadas (bet-chip-bubble) e o efeito dourado de vitória (WIN, spinWinRing e floatUpWin).
+4. Se precisar conectar este arquivo a outras telas (como lobby, carteira, login ou idioma), apenas envolva ou integre externamente sem tocar em nenhuma linha de estilo, HTML ou animação interna desta mesa.
+5. Devolva o código completo, sem omitir trechos com comentários.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IU POKER - Mesa Oficial</title>
+<style>
+  :root {
+    --felt-center: #2b7536;
+    --felt-mid: #1c5425;
+    --felt-edge: #103316;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: #090a0c;
+    color: #fff;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .game-viewport {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    height: 100%;
+    max-height: 920px;
+    background: radial-gradient(circle at 50% 45%, #1a1c20 0%, #090a0c 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .top-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    z-index: 20;
+  }
+
+  .hud-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(6px);
+  }
+
+  /* Mesa Oval Realista + Textura de Couro e Feltro */
+  .poker-table-wrapper {
+    position: relative;
+    width: 88%;
+    height: 73%;
+    margin: auto;
+    border-radius: 210px;
+    background: linear-gradient(180deg, #323539 0%, #16181b 50%, #0b0c0e 100%);
+    padding: 15px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.92), inset 0 2px 4px rgba(255, 255, 255, 0.16);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .table-rail-cushion {
+    width: 100%;
+    height: 100%;
+    border-radius: 196px;
+    background: linear-gradient(180deg, #1b1d20 0%, #2c2f34 100%);
+    padding: 8px;
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.88);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .table-felt {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 186px;
+    background: radial-gradient(ellipse at 50% 45%, var(--felt-center) 0%, var(--felt-mid) 58%, var(--felt-edge) 100%);
+    box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.85), inset 0 0 8px rgba(0, 0, 0, 0.92);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .table-felt::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 186px;
+    opacity: 0.16;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .table-felt::after {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    border-radius: 168px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    pointer-events: none;
+  }
+
+  .table-watermark {
+    position: absolute;
+    top: 48%;
+    transform: translateY(-50%);
+    text-align: center;
+    opacity: 0.18;
+    pointer-events: none;
+  }
+
+  .table-watermark .brand {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #fff;
+  }
+
+  .table-watermark .sub {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .center-info {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .blinds-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+    font-weight: 500;
+  }
+
+  .pot-pill {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 4px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+
+  .community-cards {
+    display: flex;
+    gap: 5px;
+    height: 68px;
+    align-items: center;
+    justify-content: center;
+    z-index: 6;
+    margin: 4px 0;
+  }
+
+  .pot-chips-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 3px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 4px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .pot-chips-center.visible { opacity: 1; }
+
+  .chip-stack-3d {
+    width: 18px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #ffe98a, #e0a92a);
+    box-shadow: 0 2px 0 #9a6f12, 0 4px 0 #f2c14a, 0 6px 0 #9a6f12, 0 8px 4px rgba(0, 0, 0, 0.7);
+    margin-bottom: 6px;
+  }
+
+  /* Cartas 4 Cores */
+  .playing-card {
+    width: 44px;
+    height: 62px;
+    background: linear-gradient(145deg, #ffffff 0%, #f1f3f6 100%);
+    border-radius: 5px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.7), inset 0 0 0 1px #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3px 4px;
+    position: relative;
+    font-weight: 900;
+    animation: cardDealPop 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  .card-rank { font-size: 15px; line-height: 1; letter-spacing: -0.5px; }
+  .card-suit-small { font-size: 11px; line-height: 1; }
+  .card-suit-center { font-size: 24px; align-self: flex-end; line-height: 0.9; }
+
+  .suit-s { color: #16181c; }
+  .suit-h { color: #d6202a; }
+  .suit-d { color: #1d63dc; }
+  .suit-c { color: #1e823b; }
+
+  @keyframes cardDealPop {
+    0% { opacity: 0; transform: translateY(-24px) scale(0.6); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Assentos 6-Max */
+  .seat {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 10;
+    width: 98px;
+  }
+
+  .seat-0 { bottom: -18px; left: 50%; transform: translateX(-50%); }
+  .seat-1 { bottom: 22%; left: -24px; }
+  .seat-2 { top: 20%; left: -24px; }
+  .seat-3 { top: -22px; left: 50%; transform: translateX(-50%); }
+  .seat-4 { top: 20%; right: -24px; }
+  .seat-5 { bottom: 22%; right: -24px; }
+
+  .hole-cards {
+    display: flex;
+    justify-content: center;
+    margin-bottom: -14px;
+    z-index: 1;
+    height: 36px;
+  }
+
+  .hole-cards .mini-card {
+    width: 26px;
+    height: 36px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #a82228 0%, #6d1216 100%);
+    border: 1.5px solid #e2e8f0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+    animation: cardDealPop 0.25s ease-out forwards;
+  }
+
+  .hole-cards .mini-card:first-child { transform: rotate(-9deg) translateX(4px); }
+  .hole-cards .mini-card:last-child { transform: rotate(9deg) translateX(-4px); }
+
+  .seat-0 .hole-cards { height: 56px; margin-bottom: -12px; }
+  .seat-0 .hole-cards .playing-card { width: 42px; height: 58px; }
+  .seat-0 .hole-cards .playing-card:first-child { transform: rotate(-6deg) translateX(5px); }
+  .seat-0 .hole-cards .playing-card:last-child { transform: rotate(6deg) translateX(-5px); }
+
+  .avatar-container {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #3f3f46, #18181b 80%);
+    border: 2px solid #6b7280;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 26px;
+    z-index: 2;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.78);
+  }
+
+  .vpip-badge {
+    position: absolute;
+    top: -2px;
+    left: -6px;
+    background: #14161a;
+    border: 1px solid #666;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 6px;
+    z-index: 4;
+  }
+
+  .flag-badge {
+    position: absolute;
+    bottom: 2px;
+    right: -4px;
+    font-size: 12px;
+    z-index: 4;
+    filter: drop-shadow(0 1px 2px #000);
+  }
+
+  /* Placa + Barrinha de Tempo Progressiva */
+  .player-plate {
+    position: relative;
+    width: 92px;
+    background: linear-gradient(180deg, rgba(30, 32, 36, 0.96) 0%, rgba(12, 13, 15, 0.98) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 7px;
+    padding: 4px 6px;
+    text-align: center;
+    margin-top: -6px;
+    z-index: 3;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+  }
+
+  .player-name {
+    font-size: 11px;
+    color: #d1d5db;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+
+  .player-action-text {
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    display: none;
+  }
+
+  .player-stack {
+    font-size: 12px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 1px;
+  }
+
+  .turn-timer-track {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3.5px;
+    background: rgba(255, 255, 255, 0.12);
+    display: none;
+  }
+
+  .turn-timer-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #2ecc71, #a3e635);
+    transition: width 0.08s linear, background-color 0.25s;
+  }
+
+  .seat.active-turn .player-plate {
+    border-color: #2ecc71;
+    box-shadow: 0 0 12px rgba(46, 204, 113, 0.5);
+  }
+
+  .seat.active-turn .turn-timer-track { display: block; }
+  .seat.has-action .player-name { display: none; }
+  .seat.has-action .player-action-text { display: block; }
+
+  .action-fold .player-plate,
+  .action-fold .avatar-container { opacity: 0.45; }
+  .action-fold .hole-cards { opacity: 0; }
+  .action-check .player-plate { border-color: #2ecc71; }
+  .action-call .player-plate { border-color: #3b82f6; }
+  .action-bet .player-plate { border-color: #f59e0b; }
+
+  /* Efeito WIN Dourado */
+  .win-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2.5px solid transparent;
+    border-top-color: #ffe08a;
+    border-right-color: #ffb33a;
+    filter: drop-shadow(0 0 6px #ffb33a);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .win-banner {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: #fff6d6;
+    text-shadow: 0 2px 0 #5c3409, 0 0 10px #ffae3a, 0 0 20px #ff7b00;
+    z-index: 15;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .win-amount-float {
+    position: absolute;
+    bottom: -20px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffd700;
+    text-shadow: 0 1px 4px #000;
+    opacity: 0;
+    z-index: 15;
+  }
+
+  .seat.winner .avatar-container {
+    border: 2.5px solid #ffd700;
+    box-shadow: 0 0 24px #ffd700, 0 0 42px rgba(255, 174, 0, 0.85);
+  }
+
+  .seat.winner .win-ring {
+    opacity: 1;
+    animation: spinWinRing 1.4s linear infinite;
+  }
+
+  .seat.winner .win-banner {
+    animation: winBannerPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  .seat.winner .win-amount-float {
+    animation: floatUpWin 1.8s ease-out forwards;
+  }
+
+  @keyframes spinWinRing {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes winBannerPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+    70% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+
+  @keyframes floatUpWin {
+    0% { opacity: 0; transform: translateY(5px); }
+    20% { opacity: 1; transform: translateY(0); }
+    85% { opacity: 1; transform: translateY(-3px); }
+    100% { opacity: 0; transform: translateY(-8px); }
+  }
+
+  /* Botão Dealer e Fichas Apostadas */
+  .dealer-btn {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffe36a, #e6b21f 70%, #a87a0a);
+    color: #4a3200;
+    font-size: 11px;
+    font-weight: 900;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+    border: 1px solid #fff;
+    z-index: 12;
+    transition: all 0.45s ease;
+  }
+
+  .bet-chip-bubble {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.55);
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    z-index: 9;
+    transition: all 0.35s ease;
+  }
+
+  .chip-icon {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #a678ff, #6a2fd6 70%);
+    border: 1.5px solid rgba(255, 255, 255, 0.65);
+    display: inline-block;
+  }
+
+  .bottom-controls {
+    padding: 10px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 20;
+    background: linear-gradient(0deg, rgba(9, 10, 12, 0.98) 60%, transparent 100%);
+  }
+
+  .bet-sizing-row {
+    display: flex;
+    gap: 6px;
+    justify-content: space-between;
+    opacity: 0.35;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .bet-sizing-row.enabled { opacity: 1; pointer-events: auto; }
+
+  .size-btn {
+    flex: 1;
+    background: #1e2229;
+    border: 1px solid #333945;
+    color: #cbd5e1;
+    padding: 6px 0;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .action-buttons-row { display: flex; gap: 8px; height: 46px; }
+
+  .action-btn {
+    flex: 1;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  }
+
+  .action-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-fold { background: linear-gradient(180deg, #8e2424 0%, #631515 100%); border: 1px solid #b33939; }
+  .btn-call { background: linear-gradient(180deg, #21783c 0%, #165429 100%); border: 1px solid #2ecc71; }
+  .btn-raise { background: linear-gradient(180deg, #b86b14 0%, #874c0a 100%); border: 1px solid #e67e22; }
+  .btn-sub { font-size: 11px; font-weight: 600; opacity: 0.9; }
+</style>
+</head>
+<body>
+<div class="game-viewport">
+  <div class="top-hud">
+    <div class="hud-pill">Aguardar</div>
+    <div class="hud-pill">Hold'em 200 / 500</div>
+    <div class="hud-pill">♠ IU POKER</div>
+  </div>
+
+  <div class="poker-table-wrapper">
+    <div class="table-rail-cushion">
+      <div class="table-felt" id="tableFelt">
+        <div class="table-watermark">
+          <div class="brand">IU POKER</div>
+          <div class="sub">Mesa de Dinheiro Fictício</div>
+        </div>
+
+        <div class="center-info">
+          <div class="blinds-label">Hold'em 200 / 500</div>
+          <div class="pot-pill">Pote total <span id="totalPotDisplay">0</span></div>
+        </div>
+
+        <div class="community-cards" id="communityCards"></div>
+
+        <div class="pot-chips-center" id="centerChips">
+          <div class="chip-stack-3d"></div>
+          <span id="centerChipsValue">0</span>
+        </div>
+
+        <div class="dealer-btn" id="dealerBtn" style="bottom: 28%; left: 16%;">D</div>
+
+        <!-- Assento 0: SnazzyEldorado (Herói) -->
+        <div class="seat seat-0" id="seat-0">
+          <div class="hole-cards" id="cards-0"></div>
+          <div class="avatar-container">
+            <div class="win-ring"></div>
+            🧝‍♀️
+            <span class="vpip-badge">0</span>
+            <span class="flag-badge">🇧🇷</span>
+            <div class="win-banner">WIN</div>
+          </div>
+          <div class="win-amount-float" id="win-amt-0"></div>
+          <div class="player-plate">
+            <div class="player-name">SnazzyEldorado</div>
+            <div class="player-action-text" id="act-0"></div>
+            <div class="player-stack" id="stack-0">10,000</div>
+            <div class="turn-timer-track"><div class="turn-timer-fill" id="timer-0"></div></div>
+          </div>
+        </div>
+
+        <!-- Assento 1: KennyRo -->
+        <div class="seat seat-1" id="seat-1">
+          <div class="hole-cards" id="cards-1"></div>
+          <div class="avatar-container">
+            <div class="win-ring"></div>
+            🧔
+            <span class="vpip-badge">72</span>
+            <span class="flag-badge">🇷🇺</span>
+            <div class="win-banner">WIN</div>
+          </div>
+          <div class="win-amount-float" id="win-amt-1"></div>
+          <div class="player-plate">
+            <div class="player-name">KennyRo</div>
+            <div class="player-action-text" id="act-1"></div>
+            <div class="player-stack" id="stack-1">175,504</div>
+            <div class="turn-timer-track"><div class="turn-timer-fill" id="timer-1"></div></div>
+          </div>
+        </div>
+
+        <!-- Assento 2: Joke! -->
+        <div class="seat seat-2" id="seat-2">
+          <div class="hole-cards" id="cards-2"></div>
+          <div class="avatar-container">
+            <div class="win-ring"></div>
+            🤡
+            <span class="vpip-badge">75</span>
+            <span class="flag-badge">🇬🇧</span>
+            <div class="win-banner">WIN</div>
+          </div>
+          <div class="win-amount-float" id="win-amt-2"></div>
+          <div class="player-plate">
+            <div class="player-name">Joke!</div>
+            <div class="player-action-text" id="act-2"></div>
+            <div class="player-stack" id="stack-2">16,211</div>
+            <div class="turn-timer-track"><div class="turn-timer-fill" id="timer-2"></div></div>
+          </div>
+        </div>
+
+        <!-- Assento 3: Faustiken -->
+        <div class="seat seat-3" id="seat-3">
+          <div class="hole-cards" id="cards-3"></div>
+          <div class="avatar-container">
+            <div class="win-ring"></div>
+            😎
+            <span class="vpip-badge">0</span>
+            <span class="flag-badge">🇹🇷</span>
+            <div class="win-banner">WIN</div>
+          </div>
+          <div class="win-amount-float" id="win-amt-3"></div>
+          <div class="player-plate">
+            <div class="player-name">Faustiken</div>
+            <div class="player-action-text" id="act-3"></div>
+            <div class="player-stack" id="stack-3">50,000</div>
+            <div class="turn-timer-track"><div class="turn-timer-fill" id="timer-3"></div></div>
+          </div>
+        </div>
+
+        <!-- Assento 4: Loncho777 -->
+        <div class="seat seat-4" id="seat-4">
+          <div class="hole-cards" id="cards-4"></div>
+          <div class="avatar-container">
+            <div class="win-ring"></div>
+            🤠
+            <span class="vpip-badge">43</span>
+            <span class="flag-badge">🇨🇦</span>
+            <div class="win-banner">WIN</div>
+          </div>
+          <div class="win-amount-float" id="win-amt-4"></div>
+          <div class="player-plate">
+            <div class="player-name">Loncho777</div>
+            <div class="player-action-text" id="act-4"></div>
+            <div class="player-stack" id="stack-4">44,575</div>
+            <div class="turn-timer-track"><div class="turn-timer-fill" id="timer-4"></div></div>
+          </div>
+        </div>
+
+        <!-- Assento 5: yannan sb -->
+        <div class="seat seat-5" id="seat-5">
+          <div class="hole-cards" id="cards-5"></div>
+          <div class="avatar-container">
+            <div class="win-ring"></div>
+            🦊
+            <span class="vpip-badge">31</span>
+            <span class="flag-badge">🇬🇧</span>
+            <div class="win-banner">WIN</div>
+          </div>
+          <div class="win-amount-float" id="win-amt-5"></div>
+          <div class="player-plate">
+            <div class="player-name">yannan sb</div>
+            <div class="player-action-text" id="act-5"></div>
+            <div class="player-stack" id="stack-5">190,156</div>
+            <div class="turn-timer-track"><div class="turn-timer-fill" id="timer-5"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-controls">
+    <div class="bet-sizing-row" id="sizingRow">
+      <button class="size-btn" onclick="heroRaise(1000)">2x</button>
+      <button class="size-btn" onclick="heroRaise(1500)">3x</button>
+      <button class="size-btn" onclick="heroRaise(Math.max(1000, Math.floor(pot * 0.5)))">1/2 Pote</button>
+      <button class="size-btn" onclick="heroRaise(Math.max(1000, pot))">Pote</button>
+    </div>
+
+    <div class="action-buttons-row">
+      <button class="action-btn btn-fold" id="btnFold" onclick="heroAction('fold')" disabled>Desistir</button>
+      <button class="action-btn btn-call" id="btnCall" onclick="heroAction('call')" disabled>
+        <span id="callLabel">Passar</span>
+        <span class="btn-sub" id="callSub"></span>
+      </button>
+      <button class="action-btn btn-raise" id="btnRaise" onclick="heroRaise(currentBet > 0 ? currentBet * 2 : 1000)" disabled>
+        <span>Apostar</span>
+        <span class="btn-sub" id="raiseSub">1,000</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUITS = [
+  { code: 's', symbol: '♠', class: 'suit-s' },
+  { code: 'h', symbol: '♥', class: 'suit-h' },
+  { code: 'd', symbol: '♦', class: 'suit-d' },
+  { code: 'c', symbol: '♣', class: 'suit-c' }
+];
+const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+
+const players = [
+  { id: 0, name: 'SnazzyEldorado', stack: 10000, cards: [], bet: 0, folded: false, isHero: true },
+  { id: 1, name: 'KennyRo', stack: 175504, cards: [], bet: 0, folded: false },
+  { id: 2, name: 'Joke!', stack: 16211, cards: [], bet: 0, folded: false },
+  { id: 3, name: 'Faustiken', stack: 50000, cards: [], bet: 0, folded: false },
+  { id: 4, name: 'Loncho777', stack: 44575, cards: [], bet: 0, folded: false },
+  { id: 5, name: 'yannan sb', stack: 190156, cards: [], bet: 0, folded: false }
+];
+
+const betBubbleCoords = [
+  { bottom: '20%', left: '50%', transform: 'translateX(-50%)' },
+  { bottom: '32%', left: '24%' },
+  { top: '32%', left: '24%' },
+  { top: '20%', left: '50%', transform: 'translateX(-50%)' },
+  { top: '32%', right: '24%' },
+  { bottom: '32%', right: '24%' }
+];
+
+const dealerCoords = [
+  { bottom: '14%', left: '62%' },
+  { bottom: '28%', left: '16%' },
+  { top: '28%', left: '16%' },
+  { top: '14%', left: '38%' },
+  { top: '28%', right: '16%' },
+  { bottom: '28%', right: '16%' }
+];
+
+let deck = [];
+let community = [];
+let pot = 0;
+let currentBet = 0;
+let dealerIdx = 1;
+let timerInterval = null;
+let heroTurnResolve = null;
+
+function formatNum(n) { return n.toLocaleString('en-US'); }
+
+function buildDeck() {
+  deck = [];
+  for (let s of SUITS) {
+    for (let r of RANKS) {
+      deck.push({ rank: r, suit: s });
+    }
+  }
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+}
+
+function renderCardHTML(card) {
+  return `<div class="playing-card ${card.suit.class}"><div><div class="card-rank">${card.rank}</div><div class="card-suit-small">${card.suit.symbol}</div></div><div class="card-suit-center">${card.suit.symbol}</div></div>`;
+}
+
+function updateStacksUI() {
+  players.forEach(p => {
+    document.getElementById(`stack-${p.id}`).textContent = formatNum(p.stack);
+  });
+  document.getElementById('totalPotDisplay').textContent = formatNum(pot);
+  const centerChips = document.getElementById('centerChips');
+  if (pot > 0) {
+    centerChips.classList.add('visible');
+    document.getElementById('centerChipsValue').textContent = formatNum(pot);
+  } else {
+    centerChips.classList.remove('visible');
+  }
+}
+
+function setPlayerActionBadge(id, text, typeClass) {
+  const seat = document.getElementById(`seat-${id}`);
+  const actEl = document.getElementById(`act-${id}`);
+  seat.classList.remove('has-action', 'action-fold', 'action-check', 'action-call', 'action-bet');
+  if (text) {
+    actEl.textContent = text;
+    seat.classList.add('has-action');
+    if (typeClass) seat.classList.add(typeClass);
+  }
+}
+
+function showBetBubble(id, amount) {
+  removeBetBubble(id);
+  if (amount <= 0) return;
+  const felt = document.getElementById('tableFelt');
+  const bubble = document.createElement('div');
+  bubble.className = 'bet-chip-bubble';
+  bubble.id = `bet-bubble-${id}`;
+  Object.assign(bubble.style, betBubbleCoords[id]);
+  bubble.innerHTML = `<span class="chip-icon"></span><span>${formatNum(amount)}</span>`;
+  felt.appendChild(bubble);
+}
+
+function removeBetBubble(id) {
+  const el = document.getElementById(`bet-bubble-${id}`);
+  if (el) el.remove();
+}
+
+function collectBetsToPot() {
+  players.forEach(p => {
+    p.bet = 0;
+    removeBetBubble(p.id);
+    if (!p.folded) setPlayerActionBadge(p.id, null);
+  });
+  currentBet = 0;
+  updateStacksUI();
+}
+
+function startTurnTimer(seatId, durationMs = 4500) {
+  clearTurnTimers();
+  const seat = document.getElementById(`seat-${seatId}`);
+  const fill = document.getElementById(`timer-${seatId}`);
+  seat.classList.add('active-turn');
+  fill.style.width = '100%';
+  fill.style.background = 'linear-gradient(90deg, #2ecc71, #a3e635)';
+
+  const start = Date.now();
+  timerInterval = setInterval(() => {
+    const elapsed = Date.now() - start;
+    const pct = Math.max(0, 100 - (elapsed / durationMs) * 100);
+    fill.style.width = pct + '%';
+
+    if (pct < 30) fill.style.background = '#e74c3c';
+    else if (pct < 60) fill.style.background = '#f1c40f';
+
+    if (pct <= 0) {
+      clearInterval(timerInterval);
+      if (seatId === 0 && heroTurnResolve) {
+        heroAction(currentBet > players[0].bet ? 'fold' : 'call');
+      }
+    }
+  }, 50);
+}
+
+function clearTurnTimers() {
+  if (timerInterval) clearInterval(timerInterval);
+  players.forEach(p => {
+    document.getElementById(`seat-${p.id}`).classList.remove('active-turn');
+  });
+}
+
+function placeBet(player, amount, label, cssClass) {
+  const actual = Math.min(player.stack, amount);
+  player.stack -= actual;
+  player.bet += actual;
+  pot += actual;
+  if (player.bet > currentBet) currentBet = player.bet;
+  setPlayerActionBadge(player.id, label, cssClass);
+  showBetBubble(player.id, player.bet);
+  updateStacksUI();
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function dealHoleCardsAnimated() {
+  for (let round = 0; round < 2; round++) {
+    for (let i = 0; i < players.length; i++) {
+      const pIdx = (dealerIdx + 1 + i) % players.length;
+      const p = players[pIdx];
+      const card = deck.pop();
+      p.cards.push(card);
+      const container = document.getElementById(`cards-${p.id}`);
+      if (p.isHero) container.insertAdjacentHTML('beforeend', renderCardHTML(card));
+      else container.insertAdjacentHTML('beforeend', `<div class="mini-card"></div>`);
+      await sleep(85);
+    }
+  }
+}
+
+async function dealCommunityCards(count) {
+  const board = document.getElementById('communityCards');
+  for (let i = 0; i < count; i++) {
+    const card = deck.pop();
+    community.push(card);
+    board.insertAdjacentHTML('beforeend', renderCardHTML(card));
+    await sleep(160);
+  }
+}
+
+function enableHeroControls(canCheck, toCall) {
+  document.getElementById('btnFold').disabled = false;
+  document.getElementById('btnCall').disabled = false;
+  document.getElementById('btnRaise').disabled = false;
+  document.getElementById('sizingRow').classList.add('enabled');
+  document.getElementById('callLabel').textContent = canCheck ? 'Passar' : 'Fazer call';
+  document.getElementById('callSub').textContent = canCheck ? '' : formatNum(toCall);
+  const minRaise = currentBet > 0 ? currentBet * 2 : 1000;
+  document.getElementById('raiseSub').textContent = formatNum(minRaise);
+}
+
+function disableHeroControls() {
+  document.getElementById('btnFold').disabled = true;
+  document.getElementById('btnCall').disabled = true;
+  document.getElementById('btnRaise').disabled = true;
+  document.getElementById('sizingRow').classList.remove('enabled');
+}
+
+function heroAction(type) {
+  if (!heroTurnResolve) return;
+  const res = heroTurnResolve;
+  heroTurnResolve = null;
+  disableHeroControls();
+  clearTurnTimers();
+  res({ type });
+}
+
+function heroRaise(amount) {
+  if (!heroTurnResolve) return;
+  const res = heroTurnResolve;
+  heroTurnResolve = null;
+  disableHeroControls();
+  clearTurnTimers();
+  res({ type: 'raise', amount });
+}
+
+async function runBettingRound(startIdx) {
+  let acted = new Set();
+  let idx = startIdx;
+
+  while (true) {
+    const activePlayers = players.filter(p => !p.folded);
+    if (activePlayers.length <= 1) break;
+    const allMatched = activePlayers.every(p => acted.has(p.id) && p.bet === currentBet);
+    if (allMatched) break;
+
+    const p = players[idx];
+    idx = (idx + 1) % players.length;
+    if (p.folded || p.stack === 0) continue;
+
+    const toCall = currentBet - p.bet;
+
+    if (p.isHero) {
+      startTurnTimer(0, 8000);
+      enableHeroControls(toCall === 0, toCall);
+      const decision = await new Promise(resolve => { heroTurnResolve = resolve; });
+
+      if (decision.type === 'fold') {
+        p.folded = true;
+        setPlayerActionBadge(0, 'Desistir', 'action-fold');
+      } else if (decision.type === 'call') {
+        if (toCall === 0) setPlayerActionBadge(0, 'Passar', 'action-check');
+        else placeBet(p, toCall, 'Fazer call', 'action-call');
+      } else if (decision.type === 'raise') {
+        const add = Math.max(toCall + 500, decision.amount - p.bet);
+        placeBet(p, add, 'Aposta', 'action-bet');
+        acted.clear();
+      }
+      acted.add(0);
+    } else {
+      startTurnTimer(p.id, 1800);
+      await sleep(750 + Math.random() * 550);
+      clearTurnTimers();
+
+      const r = Math.random();
+      if (toCall > 0 && r < 0.28) {
+        p.folded = true;
+        setPlayerActionBadge(p.id, 'Desistir', 'action-fold');
+      } else if (r > 0.84 && currentBet < 3000) {
+        const raiseAdd = toCall + 500;
+        placeBet(p, raiseAdd, 'Aposta', 'action-bet');
+        acted.clear();
+      } else {
+        if (toCall === 0) setPlayerActionBadge(p.id, 'Passar', 'action-check');
+        else placeBet(p, toCall, 'Fazer call', 'action-call');
+      }
+      acted.add(p.id);
+    }
+    await sleep(220);
+  }
+}
+
+async function startHand() {
+  buildDeck();
+  community = [];
+  pot = 0;
+  currentBet = 0;
+  if (players[0].stack < 1000) players[0].stack = 10000;
+
+  document.getElementById('communityCards').innerHTML = '';
+  players.forEach(p => {
+    p.cards = [];
+    p.bet = 0;
+    p.folded = false;
+    const seat = document.getElementById(`seat-${p.id}`);
+    seat.classList.remove('winner', 'has-action', 'action-fold', 'action-check', 'action-call', 'action-bet');
+    document.getElementById(`cards-${p.id}`).innerHTML = '';
+    document.getElementById(`win-amt-${p.id}`).textContent = '';
+    removeBetBubble(p.id);
+  });
+
+  dealerIdx = (dealerIdx + 1) % players.length;
+  Object.assign(document.getElementById('dealerBtn').style, dealerCoords[dealerIdx]);
+
+  const sbIdx = (dealerIdx + 1) % players.length;
+  const bbIdx = (dealerIdx + 2) % players.length;
+
+  placeBet(players[sbIdx], 200, 'Post Blind(s)', 'action-bet');
+  placeBet(players[bbIdx], 500, 'Post Blind(s)', 'action-bet');
+
+  await dealHoleCardsAnimated();
+  await sleep(300);
+
+  await runBettingRound((bbIdx + 1) % players.length);
+  collectBetsToPot();
+
+  if (players.filter(p => !p.folded).length > 1) {
+    await dealCommunityCards(3);
+    await runBettingRound(sbIdx);
+    collectBetsToPot();
+  }
+
+  if (players.filter(p => !p.folded).length > 1) {
+    await dealCommunityCards(1);
+    await runBettingRound(sbIdx);
+    collectBetsToPot();
+  }
+
+  if (players.filter(p => !p.folded).length > 1) {
+    await dealCommunityCards(1);
+    await runBettingRound(sbIdx);
+    collectBetsToPot();
+  }
+
+  const contenders = players.filter(p => !p.folded);
+  contenders.forEach(p => {
+    if (!p.isHero) {
+      const cEl = document.getElementById(`cards-${p.id}`);
+      cEl.innerHTML = renderCardHTML(p.cards[0]) + renderCardHTML(p.cards[1]);
+      cEl.querySelectorAll('.playing-card').forEach(el => {
+        el.style.width = '36px';
+        el.style.height = '50px';
+      });
+    }
+  });
+
+  await sleep(450);
+  const winner = contenders[Math.floor(Math.random() * contenders.length)];
+  winner.stack += pot;
+  const wonAmount = pot;
+  pot = 0;
+  updateStacksUI();
+
+  const winSeat = document.getElementById(`seat-${winner.id}`);
+  winSeat.classList.add('winner');
+  document.getElementById(`win-amt-${winner.id}`).textContent = formatNum(wonAmount);
+
+  await sleep(3200);
+  startHand();
+}
+
+window.onload = () => {
+  updateStacksUI();
+  startHand();
+};
+</script>
+</body>
+</html>
