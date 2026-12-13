@@ -415,6 +415,11 @@ function buildPrizeWheel(){
 }
 function showAutomaticPrizeWheel(onComplete){
  if(wheelBusy)return;
+ if(window.parent!==window){
+  $('#wheelModal').classList.remove('show');$('#wheelModal').setAttribute('aria-hidden','true');
+  if(typeof onComplete==='function')onComplete();
+  return;
+ }
  buildPrizeWheel();
  $('#wheelResult').textContent='A roleta vai definir o prêmio desta partida...';
  $('#wheelModal').classList.add('show');$('#wheelModal').setAttribute('aria-hidden','false');
