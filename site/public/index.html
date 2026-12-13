@@ -137,6 +137,11 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 .bub{position:absolute;left:470px;top:395px;background:#fff;color:#111;font-weight:800;font-size:26px;padding:8px 16px;border-radius:14px;animation:fl 1.8s forwards;z-index:9}@keyframes fl{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
 #lst{position:absolute;inset:100px 380px;background:#0d0d10f0;border:2px solid #d6a93c;border-radius:16px;display:none;padding:18px;color:#fff;font-size:26px;z-index:8;flex-direction:column;gap:10px}
 #end{position:absolute;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9;text-align:center;padding:20px;font-size:22px;font-weight:800;color:var(--gold)}
+#end .end-actions{display:flex;flex-direction:row;align-items:stretch;justify-content:center;gap:12px;width:min(100%,420px)}
+#end .end-actions button{flex:1;min-width:0;min-height:52px;padding:12px 10px;border:1px solid #d6ad4c;border-radius:9px;font-size:13px;font-weight:900;line-height:1.2;cursor:pointer}
+#end .end-lobby{background:#292929;color:#f5d77d}
+#end .end-again{background:linear-gradient(180deg,#d9b24f,#9b7020);color:#17120a}
+@media(max-width:360px){#end .end-actions{gap:7px}#end .end-actions button{font-size:11px;padding:10px 5px}}
 
 /* Mesa vertical e acabamento de cartas no estilo solicitado */
 #gameOld .tbl{display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(#171717,#080808 78%);min-height:0}
@@ -1626,7 +1631,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
      </div>
     </div>
     <div id="game-toast">Sua vez de jogar</div>
-    <div id="end"><div id="endt"></div><button class="big" onclick="lobby()" data-i="lobby"></button></div>
+    <div id="end"><div id="endt"></div><div class="end-actions"><button type="button" class="end-lobby" onclick="lobby()">VOLTAR PRO LOBBY</button><button type="button" class="end-again" onclick="iuPokerPlayAgain()">JOGAR NOVAMENTE</button></div></div>
    </div>
   </div>
  </div>
@@ -2354,6 +2359,12 @@ function selectLevel(b,m){
  lobby();
 }
 function startSelected(){if(accountMode==='real'){iuPokerStartRealMatch();return}startDemo()}
+function iuPokerPlayAgain(){
+ $('end').style.display='none';
+ selectedBuy=Number(buy)||selectedBuy;selectedMode=Number(mode)||selectedMode;
+ if(accountMode==='real'){iuPokerStartRealMatch();return}
+ startDemo();
+}
 function startDemo(){
  if(accountMode==='real'){requestRealDeposit();return}
  if(bal<selectedBuy){bal=10000;walletState.demoBalance=bal;updBal();alert('Seu saldo demo foi recarregado com R$ 10.000,00.')}
