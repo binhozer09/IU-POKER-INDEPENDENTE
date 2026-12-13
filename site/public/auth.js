@@ -128,16 +128,45 @@
         body: JSON.stringify({ amount })
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.success) throw new Error(data.error || data.message || 'Não foi possível solicitar o saque.');
+      if (!response.ok || (!data.success && data.status !== 'PROCESSING')) throw new Error(data.error || data.message || 'Não foi possível solicitar o saque.');
       if (status) status.textContent = data.message || 'Saque solicitado. Aguardando confirmação do Asaas.';
       message(data.message || 'Saque solicitado. Aguardando confirmação do Asaas.');
       await refreshWallet(user);
+      await refreshWithdrawalStatus(user);
       if ($('iu-withdraw-amount')) $('iu-withdraw-amount').value = '';
     } catch (e) {
       const msg = e.message || 'Falha ao solicitar saque.';
       if (status) status.textContent = msg;
       message(msg, true);
     } finally { setBusy(false); }
+  }
+  async function refreshWithdrawalStatus(userArg) {
+    const status = $('iu-withdraw-status');
+    if (!session?.access_token) return;
+    if (status) status.textContent = 'Consultando a transferência no Asaas...';
+    try {
+      const user = userArg || await currentUser();
+      if (!user || !session?.access_token) return;
+      const response = await fetch(SUPABASE_URL + '/functions/v1/asaas-withdraw-status', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível consultar o saque.');
+      if (data.status === 'DONE') {
+        if (status) status.textContent = 'Saque de ' + Number(data.amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' confirmado pelo Asaas.';
+      } else if (data.status === 'FAILED' || data.status === 'CANCELLED') {
+        if (status) status.textContent = 'O Asaas não concluiu o saque. O estorno foi processado na carteira. ' + (data.failReason || '');
+      } else if (data.status === 'PROCESSING') {
+        if (status) status.textContent = data.message || 'Transferência ainda em processamento no Asaas.';
+      } else if (status) {
+        status.textContent = data.message || 'Nenhum saque recente encontrado.';
+      }
+      if (data.status === 'DONE' || data.status === 'FAILED' || data.status === 'CANCELLED') await refreshWallet(user);
+    } catch (e) {
+      if (status) status.textContent = e.message || 'Não foi possível atualizar o status do saque.';
+    }
   }
   function openWithdrawForm() {
     if (!session?.access_token) {
@@ -148,6 +177,7 @@
     const panel = $('iu-withdraw-panel');
     if (panel) panel.hidden = false;
     refreshIdentity();
+    refreshWithdrawalStatus();
     $('iu-withdraw-amount')?.focus();
   }
   async function createPixDeposit() {
@@ -380,6 +410,7 @@
     $('iu-auth-back-login')?.addEventListener('click', () => showAuthPanel('iu-auth-choice'));
     $('iu-create-pix')?.addEventListener('click', createPixDeposit);
     $('iu-request-withdrawal')?.addEventListener('click', requestWithdrawal);
+    $('iu-refresh-withdrawal-status')?.addEventListener('click', () => refreshWithdrawalStatus());
     $('iu-copy-pix')?.addEventListener('click', async () => {
       const value = $('iu-pix-payload')?.value || '';
       if (!value) return message('Código Pix ainda não disponível.', true);
