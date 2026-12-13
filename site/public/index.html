@@ -2079,7 +2079,7 @@ try{L=localStorage.getItem('lang')||'pt'}catch(e){}
 if(!T[L])L='pt';
 const fmt$=n=>'R$ '+Number(n).toLocaleString('pt-BR'),JM=()=>10000;
 function updBal(){if(accountMode==='real'){const real=readRealBalance();document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(real));return}walletState.demoBalance=bal;try{localStorage.setItem('iuPokerDemoBalance',String(walletState.demoBalance))}catch(e){}document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(walletState.demoBalance))}
-function creditWinnings(amount){const value=Number(amount);if(!Number.isFinite(value)||value<=0)return;walletState.demoBalance+=value;bal=walletState.demoBalance;updBal()}
+function creditWinnings(amount){if(accountMode==='real')return;const value=Number(amount);if(!Number.isFinite(value)||value<=0)return;walletState.demoBalance+=value;bal=walletState.demoBalance;updBal()}
 function setLang(){L=L=='pt'?'en':L=='en'?'es':'pt';try{localStorage.setItem('lang',L)}catch(e){}applyLang()}
 function applyLang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[L][e.dataset.i]);document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());document.documentElement.lang=L;if(cur=='lobby')lobby();else if(cur=='game'&&S)renderOld()}
 
@@ -2233,21 +2233,38 @@ function iuPokerStartPopupMode(){
  iuPokerPopupSync();
  iuPokerPopupPoll=setInterval(iuPokerPopupSync,1800);
 }
+const iuPokerSettlementStarted=new Set();
 function iuPokerApplyServerState(state){
  if(!state)return;
  const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
  if(state.G?.st)state.G.st=state.G.st.map(cap500);
  if(state.S?.st)state.S.st=state.S.st.map(cap500);
- N=Number(state.table_size);mode=N;buy=Number(state.buy_in);prize=Number(state.prize||state.prize_amount||0);
+ N=Number(state.table_size);mode=N;buy=Number(state.buy_in);prize=Number(state.prize_amount??state.prize??0);
  G=state.G;S=state.S;bal=readRealBalance();
  if(S){S.rt=null;S.msg=()=>{const r=S.result;if(!r)return '';const rank=r.hand_rank>=0?' · '+(T[L].hn[r.hand_rank]||''):'';return (r.winner_seats||[]).map(i=>i===0?T[L].you:NM[i]).join(' & ')+' '+T[L].won+' '+(r.total||0)+rank;};}
- show('game');if(S)renderOld();
+ show('game');
+ const prizeBox=$('prz');
+ if(prizeBox)prizeBox.innerHTML='<b style="font-size:20px;color:#ffd24a">🏆 PRÊMIO FINAL '+fmt$(prize)+'</b><span style="display:block;font-size:12px">Valor definido pela roleta · Conta real</span>';
+ if(S)renderOld();
  if(state.completed){
   const won=state.winner_user_id===window.iuPokerAuthUserId;
   const end=$('end'),label=$('endt');
-  if(label)label.innerHTML=(won?T[L].champ+' '+fmt$(state.prize_amount)+' 🏆':'Você foi eliminado')+'<br><small style="font-size:16px">Partida encerrada</small>';
+  if(label)label.innerHTML=(won?'Você venceu! Prêmio real: '+fmt$(prize)+' 🏆':'Você foi eliminado')+'<br><small style="font-size:16px">Partida encerrada · '+(won?'Confirmando crédito na carteira...':'')+'</small>';
   if(end)end.style.display='flex';
-  iuPokerServerRequest('settle',{match_id:state.match_id}).then(()=>window.IUPokerAuth?.refresh?.()).catch(e=>console.error('[IU POKER] Liquidação:',e));
+  const matchId=String(state.match_id||'');
+  if(matchId&&!iuPokerSettlementStarted.has(matchId)){
+   iuPokerSettlementStarted.add(matchId);
+   iuPokerServerRequest('settle',{match_id:matchId}).then(async result=>{
+    const settlement=result?.settlement;
+    if(!settlement||settlement.status!=='SETTLED')throw new Error('O servidor não confirmou a liquidação.');
+    if(won&&label)label.innerHTML='Você venceu! Prêmio real creditado: '+fmt$(settlement.prize_amount??prize)+' 🏆<br><small style="font-size:16px">Saldo atualizado na carteira real.</small>';
+    await window.IUPokerAuth?.refresh?.();
+   }).catch(e=>{
+    iuPokerSettlementStarted.delete(matchId);
+    if(label&&won)label.innerHTML='Você venceu! Prêmio de '+fmt$(prize)+' pendente de crédito.<br><small style="font-size:16px">Não feche a tela; sincronize novamente. '+String(e.message||'')+'</small>';
+    console.error('[IU POKER] Liquidação REAL não confirmada:',e);
+   });
+  }
  }
 }
 async function iuPokerShowRealWheel(state){
