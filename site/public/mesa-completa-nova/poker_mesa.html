@@ -16,7 +16,6 @@ body{display:flex;justify-content:center;font:12px/1.2 "Segoe UI",Roboto,system-
 .pill.dim{color:#aaa;border-color:#555}
 .rd{color:#ff6b5e}
 #mn{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;padding:0 6px}
-#wheelOpen{border:1px solid #9b7837;border-radius:8px;background:linear-gradient(#49371b,#21180c);color:#f3d47d;font-size:10px;font-weight:900;padding:7px 9px}
 #wheelModal{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:rgba(0,0,0,.94)}
 #wheelModal.show{display:flex}
 #wheelModal h2{margin:0;color:#f3d47b;letter-spacing:2px;font-size:20px}
@@ -25,9 +24,6 @@ body{display:flex;justify-content:center;font:12px/1.2 "Segoe UI",Roboto,system-
 #wheelPointer{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:27px solid #ffe28a;filter:drop-shadow(0 2px 3px #000)}
 #wheelWrap{position:relative;width:min(78vw,330px)}
 #wheelResult{min-height:30px;color:#f5d16b;font-size:22px;font-weight:900;text-align:center}
-#wheelButtons{display:flex;gap:10px;width:min(90%,330px)}
-#wheelButtons button{flex:1;border:1px solid #9b7837;border-radius:9px;padding:12px;background:linear-gradient(#60491f,#2a1d0b);color:#ffe5a0;font-weight:900}
-#wheelClose{background:#242424!important;border-color:#555!important;color:#ddd!important}
 
 #tbl{position:absolute;left:-24%;right:-24%;top:25%;height:62%;border-radius:50%/40%;background:linear-gradient(180deg,rgba(255,235,200,.22),rgba(0,0,0,.4)),var(--wood,#5a3a22);box-shadow:0 24px 40px rgba(0,0,0,.65),inset 0 2px 3px rgba(255,220,170,.45)}
 #tbl::before{content:"";position:absolute;inset:calc(var(--w)*.045);border-radius:50%/38%;background:radial-gradient(ellipse at 50% 38%,rgba(255,255,255,.12),rgba(0,0,0,.55) 92%),var(--felt,#46643a);box-shadow:inset 0 0 calc(var(--w)*.08) rgba(0,0,0,.75),0 0 0 2px rgba(0,0,0,.5)}
@@ -107,7 +103,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </head>
 <body>
 <div id="app">
-  <div id="bar"><div class="pill" id="pv"></div><div class="pill dim" id="st">A aguardar</div><button id="wheelOpen" type="button">ROULETA</button><div id="windowActions"><button id="minTable" type="button" aria-label="Minimizar mesa" title="Minimizar">—</button><button id="closeTable" type="button" aria-label="Fechar mesa" title="Fechar mesa">×</button></div></div>
+  <div id="bar"><div class="pill" id="pv"></div><div class="pill dim" id="st">A aguardar</div><div id="windowActions"><button id="minTable" type="button" aria-label="Minimizar mesa" title="Minimizar">—</button><button id="closeTable" type="button" aria-label="Fechar mesa" title="Fechar mesa">×</button></div></div>
 <div id="wheelModal" aria-hidden="true">
  <h2>SPIN &amp; GOLD</h2>
  <div id="wheelWrap"><div id="wheelPointer"></div><svg id="wheelSvg" viewBox="-108 -108 216 216" role="img" aria-label="Roleta de prêmios">
@@ -115,8 +111,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <circle r="24" fill="#2b1a00" stroke="#f2c96b" stroke-width="3"/>
   <text text-anchor="middle" y="-2" font-size="8" font-weight="800" fill="#f2c96b">GOLD</text><text text-anchor="middle" y="8" font-size="8" font-weight="800" fill="#f2c96b">SPIN</text>
  </svg></div>
- <div id="wheelResult">Gire para definir o multiplicador</div>
- <div id="wheelButtons"><button id="wheelSpin">GIRAR</button><button id="wheelClose">VOLTAR À MESA</button></div>
+ <div id="wheelResult">A roleta vai definir o prêmio desta partida...</div>
 </div>
   <div id="tbl"></div>
   <div id="tip">Mesa de Dinheiro Fictício</div>
@@ -231,7 +226,7 @@ function init(){
   gen++;
   P=[['Você',''],['Falcão_07',AV[0]],['Corvo_21',AV[1]]].map(([n,a],i)=>({name:n,av:a,chips:300,hand:[],folded:false,out:false,allIn:false,bet:0,total:0,acted:false,tag:'',ag:i?0.8+Math.random()*.5:1}));
   dealer=Math.floor(Math.random()*3);lvl=0;t0=Date.now();lvEnd=t0+120000;over=null;showBets=true;showSlider=false;
-  newHand();
+  showAutomaticPrizeWheel(()=>newHand());
 }
 function nextAlive(i){for(let k=1;k<=P.length;k++){const j=(i+k)%P.length;if(!P[j].out)return j}}
 function nextActor(i){for(let k=1;k<=P.length;k++){const j=(i+k)%P.length,p=P[j];if(!p.folded&&!p.out&&!p.allIn)return j}return -1}
@@ -407,26 +402,31 @@ function buildPrizeWheel(){
   return '<path d="M0 0L'+x0+' '+y0+'A'+R+' '+R+' 0 0 1 '+x1+' '+y1+'Z" fill="'+fill+'" stroke="#c9a24a" stroke-width="1"/><text transform="rotate('+(i*45)+') translate(0 -66)" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="900" fill="#f2c96b">'+label+'</text>';
  }).join('');
 }
-function openPrizeWheel(){
+function showAutomaticPrizeWheel(onComplete){
  if(wheelBusy)return;
  buildPrizeWheel();
- $('#wheelResult').textContent='Gire para definir o multiplicador';
+ $('#wheelResult').textContent='A roleta vai definir o prêmio desta partida...';
  $('#wheelModal').classList.add('show');$('#wheelModal').setAttribute('aria-hidden','false');
+ spinPrizeWheel(onComplete);
 }
-function spinPrizeWheel(){
+function spinPrizeWheel(onComplete){
  if(wheelBusy)return;
- wheelBusy=true;$('#wheelSpin').disabled=true;$('#wheelResult').textContent='Girando...';
+ wheelBusy=true;$('#wheelResult').textContent='Girando...';
  const draw=Math.floor(Math.random()*999000000);
  const mult=draw===0?0:draw<=3330000?12:(Math.random()<.5?3:6);
  const choices=WHEEL_VALUES.map((v,i)=>v===mult?i:-1).filter(i=>i>=0);
  const target=choices[Math.floor(Math.random()*choices.length)];
  wheelRotation+=360*6-target*45+(Math.random()*18-9);
  const rotor=$('#wheelRotor');rotor.style.transition='transform 5s cubic-bezier(.15,.7,.1,1)';rotor.style.transform='rotate('+wheelRotation+'deg)';
- setTimeout(()=>{$('#wheelResult').textContent=mult===0?'JACKPOT GOLD!':'MULTIPLICADOR '+mult+'x';$('#wheelSpin').disabled=false;wheelBusy=false},5100);
+ setTimeout(()=>{
+  $('#wheelResult').textContent=mult===0?'JACKPOT GOLD!':'MULTIPLICADOR '+mult+'x';
+  wheelBusy=false;
+  setTimeout(()=>{
+   $('#wheelModal').classList.remove('show');$('#wheelModal').setAttribute('aria-hidden','true');
+   if(typeof onComplete==='function')onComplete();
+  },900);
+ },5100);
 }
-$('#wheelOpen').addEventListener('click',openPrizeWheel);
-$('#wheelClose').addEventListener('click',()=>{if(wheelBusy)return;$('#wheelModal').classList.remove('show');$('#wheelModal').setAttribute('aria-hidden','true')});
-$('#wheelSpin').addEventListener('click',spinPrizeWheel);
 buildPrizeWheel();
 window.addEventListener('pagehide',saveSession);
 window.addEventListener('beforeunload',saveSession);
