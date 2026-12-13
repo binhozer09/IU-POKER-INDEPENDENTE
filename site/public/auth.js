@@ -88,39 +88,21 @@
       });
       const data = await response.json().catch(() => ({}));
       cpfSaved = !!(response.ok && data.hasCpf);
-      const panel = $('iu-identity-panel');
-      const input = $('iu-profile-cpf');
       const status = $('iu-identity-status');
-      if (panel) panel.hidden = cpfSaved;
-      if (input) input.required = !cpfSaved;
-      if (status) status.textContent = cpfSaved ? 'CPF cadastrado · chave Pix de saque vinculada.' : 'Cadastre seu CPF para habilitar depósitos e saques Pix.';
+      if (status) status.textContent = cpfSaved
+        ? 'CPF cadastrado (' + (data.maskedCpf || '•••') + ') · será usado automaticamente em depósitos e saques Pix.'
+        : 'CPF não localizado no cadastro. Procure o suporte para regularizar sua conta.';
+      const panel = $('iu-identity-panel');
+      if (panel) panel.hidden = true;
       return cpfSaved;
     } catch (_) {
       cpfSaved = false;
       const panel = $('iu-identity-panel');
-      if (panel) panel.hidden = false;
+      if (panel) panel.hidden = true;
+      const status = $('iu-identity-status');
+      if (status) status.textContent = 'Não foi possível verificar o CPF agora. Tente novamente.';
       return false;
     }
-  }
-  async function saveIdentityCPF() {
-    if (busy) return;
-    const cpf = ($('iu-profile-cpf')?.value || '').replace(/\D/g, '');
-    if (!validCPF(cpf)) return message('Informe um CPF válido com 11 números.', true);
-    if (!session?.access_token) return message('Entre na sua conta primeiro.', true);
-    setBusy(true);
-    try {
-      const response = await fetch(SUPABASE_URL + '/functions/v1/iu-user-cpf', {
-        method: 'POST',
-        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cpf })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível salvar o CPF.');
-      await refreshIdentity();
-      if ($('iu-profile-cpf')) $('iu-profile-cpf').value = '';
-      message('CPF vinculado à sua conta com segurança.');
-    } catch (e) { message(e.message, true); }
-    finally { setBusy(false); }
   }
   async function requestWithdrawal() {
     if (busy) return;
@@ -128,10 +110,7 @@
     try {
       const user = await currentUser();
       if (!user || !session?.access_token) return message('Entre na sua conta antes de solicitar um saque.', true);
-      if (!await refreshIdentity()) {
-        if ($('iu-identity-panel')) $('iu-identity-panel').hidden = false;
-        return message('Cadastre seu CPF para usar como chave Pix de saque.', true);
-      }
+      if (!await refreshIdentity()) return message('CPF não localizado no cadastro. Procure o suporte para regularizar sua conta.', true);
       const amount = Number($('iu-withdraw-amount')?.value);
       if (!Number.isFinite(amount) || amount <= 0) return message('Informe um valor válido para saque.', true);
       setBusy(true);
@@ -161,7 +140,7 @@
     }
     const panel = $('iu-withdraw-panel');
     if (panel) panel.hidden = false;
-    refreshIdentity().then(ok => { if (!ok && $('iu-identity-panel')) $('iu-identity-panel').hidden = false; });
+    refreshIdentity();
     $('iu-withdraw-amount')?.focus();
   }
   async function createPixDeposit() {
@@ -172,7 +151,7 @@
       if (!user || !session?.access_token) return message('Entre na sua conta antes de depositar.', true);
       const amount = Number($('iu-deposit-amount')?.value);
       if (!Number.isFinite(amount) || amount < 5 || amount > 5000) return message('O depósito deve ser entre R$ 5,00 e R$ 5.000,00.', true);
-      if (!await refreshIdentity()) return message('Cadastre seu CPF no perfil antes de depositar.', true);
+      if (!await refreshIdentity()) return message('CPF não localizado no cadastro. Procure o suporte para regularizar sua conta.', true);
       // Abre a guia durante o clique para evitar bloqueio de pop-up no navegador.
       paymentTab = window.open('about:blank', '_blank');
       setBusy(true);
@@ -383,7 +362,7 @@
     setBusy(false);
   }
   function initializeAuth() {
-    ['iu-auth-cpf','iu-profile-cpf'].forEach(id => $(id)?.addEventListener('input', e => { const v=e.target.value.replace(/\D/g,'').slice(0,11); e.target.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'); }));
+    ['iu-auth-cpf'].forEach(id => $(id)?.addEventListener('input', e => { const v=e.target.value.replace(/\D/g,'').slice(0,11); e.target.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'); }));
     $('iu-auth-logout')?.addEventListener('click', signOut);
     $('iu-auth-go-signup')?.addEventListener('click', () => showAuthPanel('iu-auth-register'));
     $('iu-auth-go-login')?.addEventListener('click', () => {
@@ -393,7 +372,6 @@
     $('iu-auth-back-register')?.addEventListener('click', () => showAuthPanel('iu-auth-login-panel'));
     $('iu-auth-back-login')?.addEventListener('click', () => showAuthPanel('iu-auth-choice'));
     $('iu-create-pix')?.addEventListener('click', createPixDeposit);
-    $('iu-save-cpf')?.addEventListener('click', saveIdentityCPF);
     $('iu-request-withdrawal')?.addEventListener('click', requestWithdrawal);
     $('iu-copy-pix')?.addEventListener('click', async () => {
       const value = $('iu-pix-payload')?.value || '';
