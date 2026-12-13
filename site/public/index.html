@@ -1672,12 +1672,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     </div>
     <div id="iu-auth-signed" hidden>
      <div class="iu-auth-signed">Conectado como <strong id="iu-auth-user"></strong></div>
-     <div id="iu-identity-panel" class="iu-auth-fields" hidden>
-      <label for="iu-profile-cpf" class="iu-document-label">CPF para depósito e saque Pix</label>
-      <input id="iu-profile-cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Informe seu CPF">
-      <button type="button" id="iu-save-cpf" class="iu-deposit-submit">Salvar CPF</button>
-      <p id="iu-identity-status" class="profile-note"></p>
-     </div>
+     <p id="iu-identity-status" class="profile-note">CPF do cadastro será utilizado automaticamente nos depósitos e saques Pix.</p>
      <button type="button" id="iu-auth-logout" class="iu-auth-logout" data-iu-auth-submit>Sair da conta</button>
     </div>
     <p id="iu-auth-message" class="iu-auth-message" aria-live="polite"></p>
@@ -1713,7 +1708,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
   </div>
  </div>
 </div>
-<script src="./auth.js?v=20261212-saldo-real-4"></script>
+<script src="./auth.js?v=20261212-cpf-unico-1"></script>
 <script>
 
     /**
