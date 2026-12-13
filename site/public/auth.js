@@ -75,9 +75,9 @@
     }
     return true;
   }
-  function maskCPF(cpf) {
+  function formatCPF(cpf) {
     const digits = String(cpf || '').replace(/\D/g, '');
-    return digits.length === 11 ? '***.***.***-' + digits.slice(-2) : '';
+    return digits.length === 11 ? digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : '';
   }
   async function refreshIdentity() {
     if (!session?.access_token) return false;
@@ -89,8 +89,13 @@
       const data = await response.json().catch(() => ({}));
       cpfSaved = !!(response.ok && data.hasCpf);
       const status = $('iu-identity-status');
+      const withdrawCpf = $('iu-withdraw-cpf');
+      const formattedCpf = formatCPF(data.cpf || '');
+      if (withdrawCpf) withdrawCpf.textContent = cpfSaved && formattedCpf
+        ? formattedCpf
+        : 'CPF cadastrado não disponível para exibição.';
       if (status) status.textContent = cpfSaved
-        ? 'CPF cadastrado (' + (data.maskedCpf || '•••') + ') · será usado automaticamente em depósitos e saques Pix.'
+        ? 'CPF cadastrado · será usado automaticamente em depósitos e saques Pix.'
         : 'CPF não localizado no cadastro. Procure o suporte para regularizar sua conta.';
       const panel = $('iu-identity-panel');
       if (panel) panel.hidden = true;
@@ -99,6 +104,8 @@
       cpfSaved = false;
       const panel = $('iu-identity-panel');
       if (panel) panel.hidden = true;
+      const withdrawCpf = $('iu-withdraw-cpf');
+      if (withdrawCpf) withdrawCpf.textContent = 'Não foi possível consultar o CPF cadastrado.';
       const status = $('iu-identity-status');
       if (status) status.textContent = 'Não foi possível verificar o CPF agora. Tente novamente.';
       return false;
