@@ -1554,8 +1554,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld.iu-table-mini iframe{position:fixed!important;left:auto!important;top:auto!important;right:12px!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;width:min(38vw,170px)!important;height:min(48vh,250px)!important;min-width:126px!important;min-height:190px!important;border:2px solid #d8b45e!important;border-radius:16px!important;box-shadow:0 8px 28px #000d!important;z-index:10001!important;pointer-events:auto!important;background:#090a0c!important;cursor:pointer!important}
 /* A mesa principal fica no iframe; o conteúdo legado não aparece por baixo ao minimizar. */
 #gameOld.iu-table-mini>.app-viewport{display:none!important;visibility:hidden!important;pointer-events:none!important}
-#iuPokerRestoreTable{display:none;position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:142px;height:218px;z-index:10002;border:2px solid #e4c477;border-radius:16px;background:#080a0dcc;color:#fff;font:800 13px system-ui;letter-spacing:.4px;text-align:center;place-items:center;padding:14px;box-shadow:0 8px 28px #000d}
-#iuPokerRestoreTable:active{transform:scale(.97)}
+
 </style>
 </head>
 <body>
@@ -1619,7 +1618,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  </div>
 </div>
 
-<button id="iuPokerRestoreTable" type="button" onclick="iuPokerRestoreTable()">♠<br>VOLTAR À MESA</button>
+
 <div id="profile-modal" onclick="if(event.target===this)closeProfile()">
  <div class="profile-shell">
   <div class="profile-card">
@@ -2118,8 +2117,6 @@ function show(id) {
   el.style.display=visible?'flex':'none';
   el.classList.toggle('iu-table-mini',x==='gameOld'&&keepMini);
  });
- const restore=$('iuPokerRestoreTable');
- if(restore)restore.style.display=keepMini?'grid':'none';
 }
 function iuPokerMinimizeTable(){
  if(cur!=='game'&&cur!=='gameOld')return;
@@ -2130,10 +2127,15 @@ function iuPokerRestoreTable(){
  iuPokerTableMinimized=false;
  show('game');
 }
+function iuPokerCloseTable(){
+ iuPokerTableMinimized=false;
+ show('lobby');
+}
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||!event.data)return;
  if(event.data.type==='IU_POKER_MINIMIZE_TABLE'){iuPokerMinimizeTable();return}
  if(event.data.type==='IU_POKER_RESTORE_TABLE'){iuPokerRestoreTable();return}
+ if(event.data.type==='IU_POKER_CLOSE_TABLE'){iuPokerCloseTable();return}
  if(event.data.type==='IU_POKER_SAVED_TABLE_STATUS'&&event.data.active&&!IU_POKER_POPUP_MODE){iuPokerTableMinimized=true;show('lobby')}
 });
 const iuPokerEmbeddedTable=document.querySelector('#gameOld iframe');
