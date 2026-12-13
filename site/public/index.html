@@ -1051,6 +1051,16 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld #end{z-index:30!important}
 @media(max-height:620px){#gameOld #top{flex-basis:8%!important}#gameOld #table-actions{min-height:70px!important}#gameOld #table-actions .action-main button{min-height:44px!important}#gameOld #felt{top:3%!important;bottom:3%!important}}
 
+
+/* Confirmação global de saque: fica fora da mesa e não bloqueia os controles. */
+.iu-withdraw-success-toast{position:fixed;z-index:20000;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-18px);width:min( calc(100vw - 28px), 390px);display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(91,220,151,.45);border-radius:15px;background:linear-gradient(135deg,#102d22,#0a1d18);box-shadow:0 12px 34px #0009;color:#fff;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+.iu-withdraw-success-toast[hidden]{display:none}
+.iu-withdraw-success-toast.show{opacity:1;transform:translate(-50%,0)}
+.iu-withdraw-success-check{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#22a861;color:#fff;font-size:23px;font-weight:900;box-shadow:0 0 0 4px #22a86122}
+.iu-withdraw-success-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.iu-withdraw-success-copy strong{font-size:14px;line-height:1.25}
+.iu-withdraw-success-copy small{font-size:13px;color:#a8f0c5;font-weight:700}
+
 </style>
 
 <style id="iu-poker-reference-table">
@@ -1558,6 +1568,10 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 </style>
 </head>
 <body>
+<div id="iu-withdraw-success-toast" class="iu-withdraw-success-toast" role="status" aria-live="polite" hidden>
+ <span class="iu-withdraw-success-check" aria-hidden="true">✓</span>
+ <span class="iu-withdraw-success-copy"><strong>Saque efetuado com sucesso!</strong><small id="iu-withdraw-success-value">R$ 0,00</small></span>
+</div>
 <div id="app">
  <div class="scr" id="lobby">
   <div class="top iu-lobby-top"><button type="button" class="iu-learn-mode" id="iu-learn-mode" onclick="openDemoMode()">APRENDER</button><div class="sp1 iu-header-brand"><span class="iu-header-spade" aria-hidden="true">♠</span><span class="iu-header-wordmark"><span class="iu-header-line"></span><strong>IU POKER</strong><span class="iu-header-line"></span></span></div><button type="button" class="iu-real-wallet" id="iu-real-wallet" onclick="openRealMode()" aria-label="Conta real e saldo"><strong>REAL</strong><span id="iu-real-balance">...</span></button><button class="profile-open" onclick="openProfile()" aria-label="Meu Perfil"><span class="profile-mini" id="lobby-profile-mini"></span> Perfil</button><div class="ic lg" onclick="setLang()">PT</div><div class="iu-top-actions"><button class="lobby-play primary" id="iu-lobby-action" onclick="lobbyMainAction()">JOGAR GRÁTIS</button><button class="lobby-play lobby-fullscreen" type="button" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</button></div></div>
@@ -1713,7 +1727,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
   </div>
  </div>
 </div>
-<script src="./auth.js?v=20261213-saque-status-1"></script>
+<script src="./auth.js?v=20261213-saque-toast-1"></script>
 <script>
 
     /**
