@@ -1706,13 +1706,14 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
      <input id="iu-withdraw-amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Valor do saque em reais">
     </div>
     <button type="button" id="iu-request-withdrawal" class="iu-deposit-submit" data-iu-auth-submit>Solicitar saque Pix</button>
+    <button type="button" id="iu-refresh-withdrawal-status" class="iu-deposit-submit">Atualizar status do saque</button>
     <p id="iu-withdraw-status" class="profile-note" aria-live="polite"></p>
    </div>
    <p class="profile-note">Seu CPF fica vinculado à sua conta. Depósitos e saques Pix usam o CPF cadastrado, com confirmação segura pelo servidor e pelo Asaas.</p>
   </div>
  </div>
 </div>
-<script src="./auth.js?v=20261212-cpf-saque-2"></script>
+<script src="./auth.js?v=20261213-saque-status-1"></script>
 <script>
 
     /**
