@@ -140,10 +140,10 @@
       message(msg, true);
     } finally { setBusy(false); }
   }
-  async function refreshWithdrawalStatus(userArg) {
+  async function refreshWithdrawalStatus(userArg, options = {}) {
     const status = $('iu-withdraw-status');
     if (!session?.access_token) return;
-    if (status) status.textContent = 'Consultando a transferência no Asaas...';
+    if (status && !options.silent) status.textContent = 'Consultando a transferência no Asaas...';
     try {
       const user = userArg || await currentUser();
       if (!user || !session?.access_token) return;
@@ -155,19 +155,57 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível consultar o saque.');
       if (data.status === 'DONE') {
-        if (status) status.textContent = 'Saque de ' + Number(data.amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' confirmado pelo Asaas.';
+        if (status && !options.silent) status.textContent = 'Saque de ' + Number(data.amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' confirmado pelo Asaas.';
+        if (options.notify) showWithdrawalSuccess(data);
       } else if (data.status === 'FAILED' || data.status === 'CANCELLED') {
-        if (status) status.textContent = 'O Asaas não concluiu o saque. O estorno foi processado na carteira. ' + (data.failReason || '');
+        if (status && !options.silent) status.textContent = 'O Asaas não concluiu o saque. O estorno foi processado na carteira. ' + (data.failReason || '');
       } else if (data.status === 'PROCESSING') {
-        if (status) status.textContent = data.message || 'Transferência ainda em processamento no Asaas.';
-      } else if (status) {
+        if (status && !options.silent) status.textContent = data.message || 'Transferência ainda em processamento no Asaas.';
+      } else if (status && !options.silent) {
         status.textContent = data.message || 'Nenhum saque recente encontrado.';
       }
       if (data.status === 'DONE' || data.status === 'FAILED' || data.status === 'CANCELLED') await refreshWallet(user);
+      return data;
     } catch (e) {
-      if (status) status.textContent = e.message || 'Não foi possível atualizar o status do saque.';
+      if (status && !options.silent) status.textContent = e.message || 'Não foi possível atualizar o status do saque.';
+      return null;
     }
   }
+
+  let withdrawalToastTimer = null;
+  function showWithdrawalSuccess(data) {
+    const id = String(data.withdrawalId || '');
+    if (!id) return;
+    const key = 'iuPokerWithdrawalSuccess:' + String(window.iuPokerAuthUserId || 'account');
+    try {
+      if (localStorage.getItem(key) === id) return;
+      localStorage.setItem(key, id);
+    } catch (_) {}
+    const toast = $('iu-withdraw-success-toast');
+    const value = $('iu-withdraw-success-value');
+    if (!toast || !value) return;
+    value.textContent = Number(data.amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    toast.hidden = false;
+    toast.classList.remove('show');
+    void toast.offsetWidth;
+    toast.classList.add('show');
+    if (withdrawalToastTimer) clearTimeout(withdrawalToastTimer);
+    withdrawalToastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => { toast.hidden = true; }, 350);
+    }, 6500);
+  }
+  function isPokerTableVisible() {
+    return ['game', 'gameOld'].some(id => {
+      const el = $(id);
+      return !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
+    });
+  }
+  async function checkWithdrawalCompletion() {
+    if (!session?.access_token || document.visibilityState === 'hidden' || isPokerTableVisible()) return;
+    await refreshWithdrawalStatus(undefined, { silent: true, notify: true });
+  }
+
   function openWithdrawForm() {
     if (!session?.access_token) {
       message('Entre na sua conta antes de solicitar um saque.', true);
@@ -419,6 +457,10 @@
     });
     loadSession();
     refreshUI();
+    setInterval(checkWithdrawalCompletion, 10000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkWithdrawalCompletion();
+    });
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initializeAuth, { once: true });
