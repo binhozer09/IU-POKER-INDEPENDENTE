@@ -100,6 +100,19 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #windowActions #closeTable{color:#ff7777;border-color:#8b4545}
 
 </style>
+
+<style id="iu-bet-controls-visible">
+#ctl .col{width:32%;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));gap:5px;z-index:2}
+#ctl .col .sz{height:42px;min-height:42px;padding:2px 5px;font-size:12px}
+#ctl .col .sz small{font-size:9px}
+#ctl .col .sz span{font-size:10px}
+#ctl .col .sz b{font-size:14px}
+#ctl .sl{left:8px;right:auto;width:62%;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:3;padding:7px;gap:6px}
+#ctl .sl input{min-width:0;width:100%}
+#ctl .sl button{min-width:78px;padding:8px 6px;font-size:12px}
+#ctl .row{width:62%;z-index:3}
+</style>
+
 </head>
 <body>
 <div id="app">
@@ -388,17 +401,18 @@ function controls(){
   const minTo=Math.min(curBet+minRaise,max);
   let h=`<div class="row"><button class="ab" data-a="fold">Desistir</button><button class="ab" data-a="call">${toCall>0?'Pagar<b>'+Math.min(toCall,me.chips)+'</b>':'Passar'}</button></div>`;
   if(canR){
-    h+=`<div class="col"><div class="tools"><button data-a="slider" aria-label="Valor livre">▦</button><button data-a="sizes" aria-label="Atalhos">${showBets?'⌃':'⌄'}</button></div>`;
-    if(showBets&&!showSlider&&max>=curBet+minRaise){
-      h+=[.1,.2,.3,1].map(pct=>({pct,v:Math.max(minTo,Math.min(max-1,Math.round((pct*pot)/5)*5))})).filter((x,i,a)=>x.v<max&&a.findIndex(y=>y.v===x.v)===i).map(x=>`<button class="sz" data-r="${x.v}"><small>${Math.round(x.pct*100)}%</small><span>${curBet?'Aumentar':'Apostar'}</span><b>${x.v}</b></button>`).join('');
+    const presets=[.1,.3,.6,1].map(pct=>({pct,v:Math.max(minTo,Math.min(max-1,Math.round((pct*pot)/5)*5))}))
+      .filter((x,i,a)=>x.v>curBet&&x.v<max&&a.findIndex(y=>y.v===x.v)===i);
+    h+=`<div class="col">`;
+    h+=presets.map(x=>`<button class="sz" data-r="${x.v}"><small>${Math.round(x.pct*100)}% do pote</small><span>${curBet?'Aumentar':'Apostar'}</span><b>${x.v}</b></button>`).join('');
+    h+=`<button class="sz" data-a="allin"><small>APOSTA MÁXIMA</small><span>All-in</span><b>${max}</b></button></div>`;
+    if(max>minTo){
+      h+=`<div class="sl"><input id="rs" type="range" min="${minTo}" max="${max-1}" step="1" value="${minTo}" aria-label="Selecionar valor da aposta"><button id="rb" data-a="raise"></button></div>`;
     }
-    h+=`<button class="sz" data-a="allin"><small>APOSTA MÁXIMA</small><span>All-in</span><b>${max}</b></button>`;
-    h+='</div>';
-    if(showSlider&&max>=curBet+minRaise)h+=`<div class="sl"><input id="rs" type="range" min="${minTo}" max="${max-1}" step="5" value="${minTo}" aria-label="Valor da aposta"><button id="rb" data-a="raise"></button></div>`;
   }
   el.innerHTML=h;
   const rs=$('#rs');
-  if(rs){const upd=()=>{const v=+rs.value;$('#rb').textContent=v>=max?`All-in ${v}`:`${curBet?'Aumentar':'Apostar'} ${v}`};rs.oninput=upd;upd()}
+  if(rs){const upd=()=>{const v=+rs.value;$('#rb').textContent=`${curBet?'Aumentar':'Apostar'} ${v}`};rs.oninput=upd;upd()}
 }
 
 
