@@ -113,6 +113,21 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #ctl .row{width:62%;z-index:3}
 </style>
 
+<style id="iu-bet-controls-gg-layout">
+#ctl .row{left:3%;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:65%;gap:5px;z-index:4}
+#ctl .row .ab{height:56px;border-radius:8px;font-size:clamp(13px,3.7vw,17px);background:linear-gradient(180deg,#303033,#171719);border:1px solid #3c3c40;box-shadow:0 2px 5px #0009}
+#ctl .row .ab b{font-size:clamp(15px,4vw,19px);margin-top:1px}
+#ctl .col{right:3%;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:31%;gap:5px;z-index:4}
+#ctl .col .sz{position:relative;height:clamp(48px,13vh,66px);min-height:48px;border-radius:8px;border:1px solid #414146;background:linear-gradient(180deg,#29292c,#171719);padding:4px 7px;text-align:right;line-height:1.05;box-shadow:0 2px 5px #0009}
+#ctl .col .sz small{float:left;font-size:clamp(9px,2.7vw,12px);font-weight:700;color:#f2f2f2;background:#101012;border-radius:5px;padding:2px 4px;margin:-4px 0 0 -7px}
+#ctl .col .sz span{display:block;font-size:clamp(10px,2.8vw,13px);font-weight:700;margin-top:-1px}
+#ctl .col .sz b{display:block;color:var(--gold);font-size:clamp(17px,4.5vw,23px);margin-top:5px}
+#ctl .col .sz.allin{height:34px;min-height:34px;padding:2px 6px}
+#ctl .col .sz.allin small{font-size:8px;margin:-2px 0 0 -6px}
+#ctl .col .sz.allin span{font-size:10px}
+#ctl .col .sz.allin b{font-size:13px;margin-top:1px;color:#ff7777}
+@media(max-height:650px){#ctl .col{bottom:calc(64px + env(safe-area-inset-bottom,0px));gap:3px}#ctl .col .sz{height:44px;min-height:44px;padding:3px 5px}#ctl .col .sz b{margin-top:2px}#ctl .row .ab{height:48px}}
+</style>
 </head>
 <body>
 <div id="app">
@@ -401,18 +416,15 @@ function controls(){
   const minTo=Math.min(curBet+minRaise,max);
   let h=`<div class="row"><button class="ab" data-a="fold">Desistir</button><button class="ab" data-a="call">${toCall>0?'Pagar<b>'+Math.min(toCall,me.chips)+'</b>':'Passar'}</button></div>`;
   if(canR){
-    const presets=[.1,.3,.6,1].map(pct=>({pct,v:Math.max(minTo,Math.min(max-1,Math.round((pct*pot)/5)*5))}))
-      .filter((x,i,a)=>x.v>curBet&&x.v<max&&a.findIndex(y=>y.v===x.v)===i);
+    // Percentuais no estilo GGPoker: valor para aumentar = aposta atual + percentual do pote e do call.
+    const base=pot+toCall;
+    const presets=[1,.75,.5,.33].map(pct=>({pct,v:Math.min(max,Math.max(minTo,Math.round(curBet+base*pct)))}))
+      .filter((x,i,a)=>x.v>curBet&&a.findIndex(y=>y.v===x.v)===i);
     h+=`<div class="col">`;
-    h+=presets.map(x=>`<button class="sz" data-r="${x.v}"><small>${Math.round(x.pct*100)}% do pote</small><span>${curBet?'Aumentar':'Apostar'}</span><b>${x.v}</b></button>`).join('');
-    h+=`<button class="sz" data-a="allin"><small>APOSTA MÁXIMA</small><span>All-in</span><b>${max}</b></button></div>`;
-    if(max>minTo){
-      h+=`<div class="sl"><input id="rs" type="range" min="${minTo}" max="${max-1}" step="1" value="${minTo}" aria-label="Selecionar valor da aposta"><button id="rb" data-a="raise"></button></div>`;
-    }
+    h+=presets.map(x=>`<button class="sz" data-r="${x.v}"><small>${Math.round(x.pct*100)}%</small><span>Aumentar</span><b>${x.v.toLocaleString('pt-BR')}</b></button>`).join('');
+    h+=`<button class="sz allin" data-a="allin"><small>STACK</small><span>All-in</span><b>${max.toLocaleString('pt-BR')}</b></button></div>`;
   }
   el.innerHTML=h;
-  const rs=$('#rs');
-  if(rs){const upd=()=>{const v=+rs.value;$('#rb').textContent=`${curBet?'Aumentar':'Apostar'} ${v}`};rs.oninput=upd;upd()}
 }
 
 
