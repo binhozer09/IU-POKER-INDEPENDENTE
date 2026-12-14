@@ -410,21 +410,28 @@ function render(){
 function controls(){
   const el=$('#ctl'),me=P[0];
   if(over||ended||me.out||me.folded||me.allIn){el.innerHTML='';return}
-  if(!(acting&&cur===0)){el.innerHTML=`<div class="row"><button class="ab ${pre==='cf'?'on':''}" data-a="pcf">Passar / Desistir</button><button class="ab ${pre==='ck'?'on':''}" data-a="pck">Passar</button></div>`;return}
-  const toCall=curBet-me.bet,max=me.chips+me.bet,pot=potTotal();
+  if(!(acting&&cur===0)){el.innerHTML=`<div class="row"><button class="ab ${pre==='cf'?'on':''}" data-a="pcf">Desistir</button><button class="ab ${pre==='ck'?'on':''}" data-a="pck">Passar</button></div>`;return}
+  const toCall=Math.max(0,curBet-me.bet),max=me.chips+me.bet,pot=potTotal();
   const canR=max>curBet&&P.some((p,i)=>i&&!p.folded&&!p.out&&!p.allIn);
   const minTo=Math.min(curBet+minRaise,max);
-  let h=`<div class="row"><button class="ab" data-a="fold">Desistir</button><button class="ab" data-a="call">${toCall>0?'Pagar<b>'+Math.min(toCall,me.chips)+'</b>':'Passar'}</button></div>`;
+  let h=`<div class="row"><button class="ab" data-a="fold">Desistir</button><button class="ab" data-a="call">${toCall>0?'Pagar<b>'+Math.min(toCall,me.chips).toLocaleString('pt-BR')+'</b>':'Passar'}</button></div>`;
   if(canR){
-    // Percentuais no estilo GGPoker: valor para aumentar = aposta atual + percentual do pote e do call.
-    const base=pot+toCall;
-    const presets=[1,.75,.5,.33].map(pct=>({pct,v:Math.min(max,Math.max(minTo,Math.round(curBet+base*pct)))}))
-      .filter((x,i,a)=>x.v>curBet&&a.findIndex(y=>y.v===x.v)===i);
+    // Os percentuais calculam o tamanho total da aposta/aumento; nunca transformam um atalho em All-in.
+    const base=Math.max(1,pot+toCall);
+    const presets=[.33,.5,.75,1].map(pct=>{
+      const raw=Math.max(minTo,Math.ceil((curBet+base*pct)/5)*5);
+      return {pct,v:raw};
+    }).filter((x,i,a)=>x.v>curBet&&x.v<max&&a.findIndex(y=>y.v===x.v)===i);
     h+=`<div class="col">`;
-    h+=presets.map(x=>`<button class="sz" data-r="${x.v}"><small>${Math.round(x.pct*100)}%</small><span>Aumentar</span><b>${x.v.toLocaleString('pt-BR')}</b></button>`).join('');
+    h+=presets.map(x=>`<button class="sz" data-r="${x.v}"><small>${Math.round(x.pct*100)}%</small><span>${curBet>0?'Aumentar':'Apostar'}</span><b>${x.v.toLocaleString('pt-BR')}</b></button>`).join('');
     h+=`<button class="sz allin" data-a="allin"><small>STACK</small><span>All-in</span><b>${max.toLocaleString('pt-BR')}</b></button></div>`;
+    if(max>minTo){
+      h+=`<div class="sl"><label for="rs">Valor da aposta</label><input id="rs" type="range" min="${minTo}" max="${max-1}" step="1" value="${minTo}" aria-label="Selecionar valor da aposta"><button id="rb" data-a="raise"></button></div>`;
+    }
   }
   el.innerHTML=h;
+  const rs=$('#rs');
+  if(rs){const upd=()=>{const v=+rs.value;$('#rb').textContent=`${curBet>0?'Aumentar':'Apostar'} ${v.toLocaleString('pt-BR')}`};rs.oninput=upd;upd()}
 }
 
 
