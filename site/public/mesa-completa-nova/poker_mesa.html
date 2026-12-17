@@ -128,6 +128,29 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #ctl .col .sz.allin b{font-size:13px;margin-top:1px;color:#ff7777}
 @media(max-height:650px){#ctl .col{bottom:calc(64px + env(safe-area-inset-bottom,0px));gap:3px}#ctl .col .sz{height:44px;min-height:44px;padding:3px 5px}#ctl .col .sz b{margin-top:2px}#ctl .row .ab{height:48px}}
 </style>
+
+<style id="iu-seat-position-fix">
+/* Jogadores acompanham as pontas da mesa sem sair da tela. */
+#stage .seat{z-index:2;max-width:42%;min-width:0}
+#stage .s1{left:5%;right:auto;top:31%;width:34%}
+#stage .s2{right:5%;left:auto;top:31%;width:34%}
+#stage .s0{
+  left:50%;right:auto;top:auto;bottom:15%;
+  width:44%;max-width:44%;
+  transform:translateX(-50%);
+}
+#stage .s0 .av{display:flex}
+#stage .s0 .cd{height:calc(var(--w)*.17)}
+#stage .s0 .c{width:calc(var(--w)*.12);height:calc(var(--w)*.17);font-size:calc(var(--w)*.05)}
+#stage .s0 .av{margin:-7px auto 0}
+#stage .s0 .pl{margin-top:3px}
+#stage .b0{left:50%;top:auto;bottom:28%;transform:translateX(-50%)}
+@media(max-height:650px){
+  #stage .s1,#stage .s2{top:29%;width:32%}
+  #stage .s0{bottom:14%}
+}
+</style>
+
 </head>
 <body>
 <div id="app">
