@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IU POKER — Teste Mesa Clássica Azul</title>
+<style>
+:root{color-scheme:dark;--gold:#d7ae59;--blue:#12366f;--felt:#123a78;--ink:#08090d}
+*{box-sizing:border-box}body{margin:0;background:#08090d;color:#f6f5f2;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100svh}
+.app{width:min(100%,520px);min-height:100svh;margin:auto;background:radial-gradient(ellipse at 50% 34%,#26364b 0,#11151c 45%,#08090d 78%);display:flex;flex-direction:column;overflow:hidden}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:linear-gradient(#191a1e,#08090c);border-bottom:1px solid #55452c;box-shadow:0 5px 20px #0009}
+.brand{font-size:21px;font-weight:900;font-style:italic;letter-spacing:-1px}.brand i{display:inline-block;width:0;height:0;border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:18px solid #d71920;margin-left:5px;vertical-align:middle}
+.circle{width:40px;height:40px;border:1px solid #48484a;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#303034,#101114);font-size:21px}
+.wallet{border:1px solid #5a554b;border-radius:30px;padding:7px 12px;font-size:11px;color:#aaa}.wallet b{display:block;color:white;font-size:15px}.sub{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:12px}.tag{background:#090b10d9;border:1px solid #393a3c;border-radius:14px;padding:8px 11px}.gold{color:#f5c64f}
+.table-wrap{position:relative;flex:1;min-height:570px;display:flex;align-items:center;justify-content:center;padding:8px 8px 18px}
+.room{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 15%,#4b3a2b 0,#17191d 40%,#08090d 82%);opacity:.8}
+.window{position:absolute;top:0;left:12%;right:12%;height:22%;background:repeating-linear-gradient(90deg,#0a1829 0 17%,#4c3828 18% 19%,#111b29 20% 36%);border:5px solid #2b2119;box-shadow:0 0 35px #d38a3b30}
+.table{position:relative;width:100%;height:min(73vh,680px);min-height:480px;border-radius:50%/35%;background:linear-gradient(145deg,#0b0c10,#34302b 28%,#08090d 58%,#3c342b 76%,#090a0e);border:5px solid #3e3b37;box-shadow:inset 0 0 0 2px #88714d,inset 0 0 0 8px #111216,0 18px 36px #000d,0 0 0 2px #a07d3d55;transform:scaleX(.96)}
+.table:before{content:"";position:absolute;inset:5.5%;border-radius:50%/35%;background-color:var(--felt);background-image:radial-gradient(#ffffff0d .7px,transparent .8px),linear-gradient(135deg,#17427f,#0c2a59 55%,#17417a);background-size:4px 4px,100% 100%;box-shadow:inset 0 0 0 2px #9bb0d0,inset 0 0 0 5px #0b1b36,inset 0 0 45px #0009}
+.table:after{content:"";position:absolute;inset:14% 15%;border:2px solid #dce5f3;border-radius:50%/35%;opacity:.85}
+.cup{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#f8d98b 0 24%,#8d6429 32%,#181512 57%,#b28b4d 68%,#27221b 76%);border:2px solid #b18a49;box-shadow:0 2px 7px #000;z-index:3}
+.c1{top:8%;left:25%}.c2{top:8%;right:25%}.c3{top:30%;left:1%}.c4{top:30%;right:1%}.c5{bottom:30%;left:1%}.c6{bottom:30%;right:1%}.c7{bottom:8%;left:25%}.c8{bottom:8%;right:25%}
+.logo-water{position:absolute;z-index:2;top:48%;left:0;right:0;text-align:center;color:#c4d7f0;opacity:.18;font-size:28px;font-weight:900;font-style:italic;letter-spacing:2px}
+.pot{position:absolute;z-index:4;top:37%;left:50%;transform:translateX(-50%);background:#090b10e8;border:1px solid #5d5a53;border-radius:22px;padding:5px 18px;font-weight:800;white-space:nowrap}.chips{position:absolute;z-index:4;top:32%;left:50%;transform:translateX(-50%);display:flex;gap:3px}.chip{width:23px;height:23px;border-radius:50%;border:3px dashed #e8e8e8;background:#c22;box-shadow:0 3px 4px #000}.chip:nth-child(2){background:#2369c9}.chip:nth-child(3){background:#222}
+.seat{position:absolute;z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:80px}.avatar{width:58px;height:58px;border-radius:50%;border:2px solid #c6a66c;background:radial-gradient(circle at 50% 30%,#555b63,#15171d 65%);display:grid;place-items:center;box-shadow:0 3px 10px #000b;font-size:28px}.seat label{background:#090c12eF;border:1px solid #494949;border-radius:12px;padding:4px 9px;text-align:center;font-size:12px;white-space:nowrap}.seat b{display:block;color:#ffca43;font-size:14px}.s1{top:9%;left:50%;transform:translateX(-50%)}.s2{top:27%;right:0}.s3{bottom:26%;right:0}.s4{bottom:26%;left:0}.s5{top:27%;left:0}
+.hero{bottom:7%;left:50%;transform:translateX(-50%)}.hero .avatar{border:3px solid #2388ff;box-shadow:0 0 15px #1686ff}.cards{display:flex;gap:5px;position:absolute;top:-27px;left:50%;transform:translateX(-50%)}.card{width:30px;height:42px;border:2px solid #d6e4ff;border-radius:5px;background:repeating-linear-gradient(45deg,#174a93 0 3px,#3268b2 3px 5px);box-shadow:0 2px 5px #000}
+.controls{padding:6px 14px max(16px,env(safe-area-inset-bottom));background:linear-gradient(#111216,#07080b);border-top:1px solid #45403a}.timer{display:flex;align-items:center;gap:9px;padding:5px 10px;margin:0 auto 10px;max-width:310px;background:#050609;border:1px solid #34363a;border-radius:20px;font-size:12px}.bar{height:9px;background:#25272c;border-radius:9px;overflow:hidden;flex:1}.bar i{display:block;width:67%;height:100%;background:linear-gradient(90deg,#1678ed,#39a3ff)}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.actions button{min-height:66px;border:1px solid #595a5d;border-radius:16px;background:linear-gradient(#292a2e,#0e0f12);color:#fff;font-weight:700;font-size:12px;box-shadow:inset 0 1px #ffffff16}.actions button strong{display:block;font-size:18px;margin-bottom:2px}.note{text-align:center;color:#888;font-size:10px;padding:8px 0 0}
+@media(max-height:740px){.table-wrap{min-height:480px}.table{height:65vh;min-height:420px}.avatar{width:49px;height:49px}.seat label{font-size:11px}.cup{width:28px;height:28px}.controls{padding-top:4px}}
+</style></head>
+<body><main class="app">
+<header><div class="circle">☰</div><div class="brand">IU POKER<i></i></div><div class="wallet">saldo teste<b>R$ 125,50</b></div><div class="circle">⚙</div></header>
+<div class="sub"><div class="tag">♠ Mesa: <b>Clássica Azul</b><br>♟ 5 jogadores</div><div class="tag">▥ Histórico</div></div>
+<section class="table-wrap"><div class="room"></div><div class="window"></div><div class="table">
+<div class="cup c1"></div><div class="cup c2"></div><div class="cup c3"></div><div class="cup c4"></div><div class="cup c5"></div><div class="cup c6"></div><div class="cup c7"></div><div class="cup c8"></div>
+<div class="logo-water">♠ IU POKER</div><div class="chips"><i class="chip"></i><i class="chip"></i><i class="chip"></i></div><div class="pot">Pote: <span class="gold">40</span></div>
+<div class="seat s1"><div class="avatar">♟</div><label>Jogador 1<b>500</b></label></div>
+<div class="seat s2"><div class="avatar">♟</div><label>Jogador 2<b>500</b></label></div>
+<div class="seat s3"><div class="avatar">♟</div><label>Jogador 3<b>500</b></label></div>
+<div class="seat s4"><div class="avatar">♟</div><label>Jogador 4<b>500</b></label></div>
+<div class="seat s5"><div class="avatar">♟</div><label>Jogador 5<b>500</b></label></div>
+<div class="seat hero"><div class="cards"><div class="card"></div><div class="card"></div></div><div class="avatar">♟</div><label>Você<b>500</b></label></div>
+</div></section>
+<section class="controls"><div class="timer">◷ <div class="bar"><i></i></div>15s</div><div class="actions"><button><strong>⚑</strong>Desistir</button><button><strong>✓</strong>Passar</button><button><strong>−</strong>Cobrir<br>10</button><button><strong>＋</strong>Aumentar<br><span class="gold">20</span></button></div><div class="note">AMBIENTE DE TESTE VISUAL • SEM APOSTAS OU SALDO REAL</div></section>
+</main></body></html>
